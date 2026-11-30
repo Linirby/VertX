@@ -1,13 +1,13 @@
 #pragma once
 
 #include <lili2d/core/game.hpp>
+#include <lili2d/render/common/camera.hpp>
 class App : public lili::Game
 {
 public:
     App()
       : Game("hello_multithreading - Lili2D", 800, 600)
     {
-        setTps(60.0f);
     }
     ~App() override = default;
 
@@ -26,7 +26,9 @@ private:
     void
     toggleMultithreading();
 
-    static constexpr int N_ENTITIES = 10000;
+    static constexpr int N_ENTITIES = 100;
 
+    bool had_multithreading = true;
     std::vector<lili::Entity> spawned_entities;
+    lili::Camera cam;
 };

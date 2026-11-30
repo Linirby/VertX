@@ -17,9 +17,6 @@
 #include <lili2d/geometry/vec2.hpp>
 #include <lili2d/geometry/vec4.hpp>
 #include <lili2d/physics/aabb_collider.hpp>
-#include <lili2d/physics/collision_system.hpp>
-#include <lili2d/physics/dynamic_body_system.hpp>
-#include <lili2d/physics/movement_system.hpp>
 #include <lili2d/render/gpu/pass_types.hpp>
 
 void
@@ -119,7 +116,7 @@ Game::onInit()
     intruction_text = lili::createText(
         ecs_reg,
         "LMB/RMB + DRAG: move blue\n"
-        "WASD:           move white\n"
+        "WASD / ARROWS:  move white\n"
         "R:              reset",
         {
             .transform = {
@@ -201,15 +198,4 @@ Game::onUpdate(float dt)
             dir.y += 1.0f;
     }
     body.force = dir.normalized() * ACCEL;
-}
-
-void
-Game::onFixedUpdate(float dt)
-{
-    auto& ecs_reg = getECSRegistry();
-    auto* thread_pool = getThreadPool();
-
-    lili::DynamicBodySystem::fixedUpdate(ecs_reg, dt, thread_pool);
-    lili::CollisionSystem::fixedUpdate(ecs_reg, dt);
-    lili::MovementSystem::fixedUpdate(ecs_reg, dt, thread_pool);
 }

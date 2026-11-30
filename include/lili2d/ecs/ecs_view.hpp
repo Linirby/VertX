@@ -230,7 +230,7 @@ public:
 
         if (!thread_pool ||
             thread_pool->getProfile() == PerformanceProfile::YES ||
-            total < parallel_threshold) {
+            total < parallel_threshold || thread_pool->getThreadCount() <= 1) {
             runChunk(entities, 0, total, fn);
             return;
         }

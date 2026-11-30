@@ -9,6 +9,9 @@
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/core/window.hpp"
 #include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/physics/collision_system.hpp"
+#include "lili2d/physics/dynamic_body_system.hpp"
+#include "lili2d/physics/movement_system.hpp"
 #include "lili2d/render/2d/render2d_system.hpp"
 #include "lili2d/render/2d/ui_layout_system.hpp"
 #include "lili2d/render/common/animation_system.hpp"
@@ -67,14 +70,19 @@ Game::run()
                 running = false;
             onEvent(event);
         }
+
         onUpdate(clock.getDt());
         AssetManager::checkHotReload();
+
         while (clock.step())
             onFixedUpdate(clock.getFixedDt());
+
         if (renderer->beginFrame()) {
             onRender(clock.getAlpha());
             renderer->endFrame();
         }
+
+        clock.update();
         clock.limitFps();
     }
     onExit();
@@ -153,8 +161,6 @@ Game::onUpdate(float dt)
             updateSystems(*scene_ecs_reg, dt);
 
     updateSystems(*ecs_registry, dt);
-
-    clock.update();
 }
 
 void
@@ -162,6 +168,10 @@ Game::onFixedUpdate(float dt)
 {
     if (!scene_manager->empty())
         scene_manager->fixedUpdate(dt);
+
+    DynamicBodySystem::fixedUpdate(*ecs_registry, dt, thread_pool.get());
+    CollisionSystem::fixedUpdate(*ecs_registry, dt);
+    MovementSystem::fixedUpdate(*ecs_registry, dt, thread_pool.get());
 }
 
 void
