@@ -7,9 +7,6 @@ smth else.
 
 ### TODO
 
-- Rework physics architecture:
-  - Replace `cDynamicBody::grounded` with 4-way contact flags (`top/bottom/left/right`).
-
 ### IN PROGRESS
 
 ## KEEP FOR LATER
