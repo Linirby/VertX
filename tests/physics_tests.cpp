@@ -337,7 +337,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
         cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 200.0f, 20.0f } }
     );
 
-    SECTION("Landing on floor stops flush and sets grounded")
+    SECTION("Landing on floor stops flush and sets bottom contact")
     {
         // Player 20x20 centered at (0, 75) -> bottom at y = 85 (5 px above
         // floor)
@@ -361,7 +361,10 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
 
         // Bottom should sit flush on y = 90 -> center at y = 80
         CHECK(trans.pos.y == Catch::Approx(80.0f));
-        CHECK(body.grounded);
+        CHECK(body.contacts.bottom);
+        CHECK_FALSE(body.contacts.top);
+        CHECK_FALSE(body.contacts.left);
+        CHECK_FALSE(body.contacts.right);
     }
 
     SECTION("High-speed projectile does not tunnel through thin wall")
@@ -420,7 +423,51 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
 
         CHECK(trans.pos.x == Catch::Approx(40.0f));
         CHECK(trans.pos.y == Catch::Approx(80.0f));
-        CHECK(body.grounded);
+        CHECK(body.contacts.bottom);
+        CHECK(body.contacts.right);
+        CHECK_FALSE(body.contacts.top);
+        CHECK_FALSE(body.contacts.left);
+    }
+
+    SECTION("Diagonal movement into ceiling+left wall sets top and left contacts")
+    {
+        // Ceiling: centered at (0, 0), size (200, 20) -> bottom face at y = 10
+        Entity ceiling = registry.createEntity();
+        registry.addComponents(
+            ceiling,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 200.0f, 20.0f } }
+        );
+        // Left wall: centered at (-60, 0), size (20, 200) -> right face at x = -50
+        Entity wall = registry.createEntity();
+        registry.addComponents(
+            wall,
+            cTransform{ .pos = { -60.0f, 0.0f } },
+            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 200.0f } }
+        );
+
+        // 20x20 box at (-32, 25): 8 px from left wall, 5 px from ceiling
+        Entity player = registry.createEntity();
+        registry.addComponents(
+            player,
+            cTransform{ .pos = { -32.0f, 25.0f } },
+            cVelocity{ .x = -100.0f, .y = -100.0f },
+            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
+            cDynamicBody{}
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+        MovementSystem::fixedUpdate(registry, dt, nullptr);
+
+        const auto& trans = registry.getComponent<cTransform>(player);
+        const auto& body = registry.getComponent<cDynamicBody>(player);
+
+        CHECK(trans.pos.x == Catch::Approx(-40.0f));
+        CHECK(trans.pos.y == Catch::Approx(20.0f));
+        CHECK(body.contacts.top);
+        CHECK(body.contacts.left);
+        CHECK_FALSE(body.contacts.bottom);
+        CHECK_FALSE(body.contacts.right);
     }
 
     SECTION("Overlap fallback pushes out already-overlapping box")
@@ -442,7 +489,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
         const auto& body = registry.getComponent<cDynamicBody>(player);
 
         CHECK(trans.pos.y == Catch::Approx(80.0f));
-        CHECK(body.grounded);
+        CHECK(body.contacts.bottom);
     }
 
     SECTION("Bounciness reflects velocity off floor")
@@ -584,7 +631,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
         );
     }
 
-    SECTION("Landing on top of another dynamic body sets grounded")
+    SECTION("Landing on top of another dynamic body sets opposite vertical contacts")
     {
         Entity top = registry.createEntity();
         Entity bottom = registry.createEntity();
@@ -605,8 +652,47 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
 
         CollisionSystem::fixedUpdate(registry, dt);
 
-        CHECK(registry.getComponent<cDynamicBody>(top).grounded);
-        CHECK_FALSE(registry.getComponent<cDynamicBody>(bottom).grounded);
+        const auto& top_contacts =
+            registry.getComponent<cDynamicBody>(top).contacts;
+        const auto& bottom_contacts =
+            registry.getComponent<cDynamicBody>(bottom).contacts;
+
+        CHECK(top_contacts.bottom);
+        CHECK_FALSE(top_contacts.top);
+        CHECK(bottom_contacts.top);
+        CHECK_FALSE(bottom_contacts.bottom);
+    }
+
+    SECTION("Horizontal dynamic collision sets opposite left and right contacts")
+    {
+        Entity left_body = registry.createEntity();
+        Entity right_body = registry.createEntity();
+        registry.addComponents(
+            left_body,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cVelocity{ .x = 100.0f, .y = 0.0f },
+            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cDynamicBody{ .mass = 10.0f }
+        );
+        registry.addComponents(
+            right_body,
+            cTransform{ .pos = { 15.0f, 0.0f } },
+            cVelocity{ .x = 0.0f, .y = 0.0f },
+            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cDynamicBody{ .mass = 10.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+
+        const auto& left_contacts =
+            registry.getComponent<cDynamicBody>(left_body).contacts;
+        const auto& right_contacts =
+            registry.getComponent<cDynamicBody>(right_body).contacts;
+
+        CHECK(left_contacts.right);
+        CHECK_FALSE(left_contacts.left);
+        CHECK(right_contacts.left);
+        CHECK_FALSE(right_contacts.right);
     }
 
     SECTION("Dynamic push cannot shove another body through a static wall")

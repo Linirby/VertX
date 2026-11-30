@@ -67,8 +67,12 @@ resolveAgainstStatic(
             mover.velocity->x = velocity.x;
             mover.velocity->y = velocity.y;
         }
-        if (push_normal.y < 0.0f && mover.body)
-            mover.body->grounded = true;
+        if (mover.body) {
+            mover.body->contacts.top |= push_normal.y > 0.0f;
+            mover.body->contacts.bottom |= push_normal.y < 0.0f;
+            mover.body->contacts.left |= push_normal.x > 0.0f;
+            mover.body->contacts.right |= push_normal.x < 0.0f;
+        }
     }
 
     // 2. Sweep along this tick's movement (up to 3 passes for corners).
@@ -92,8 +96,12 @@ resolveAgainstStatic(
             break;
 
         mover.blocked_sides |= sideInDirection(-earliest_hit.normal);
-        if (earliest_hit.normal.y < 0.0f && mover.body)
-            mover.body->grounded = true;
+        if (mover.body) {
+            mover.body->contacts.top |= earliest_hit.normal.y > 0.0f;
+            mover.body->contacts.bottom |= earliest_hit.normal.y < 0.0f;
+            mover.body->contacts.left |= earliest_hit.normal.x > 0.0f;
+            mover.body->contacts.right |= earliest_hit.normal.x < 0.0f;
+        }
 
         float bounciness = mover.body ? mover.body->bounciness : 0.0f;
         if (bounciness > 0.0f) {
@@ -189,10 +197,18 @@ resolveDynamicPair(Mover& mover_a, Mover& mover_b, float dt) noexcept
     Vec2 push_normal;
     float overlap_depth = 0.0f;
     if (computeOverlap(box_a, box_b, push_normal, overlap_depth)) {
-        if (push_normal.y < 0.0f && mover_a.body)
-            mover_a.body->grounded = true;
-        if (push_normal.y > 0.0f && mover_b.body)
-            mover_b.body->grounded = true;
+        if (mover_a.body) {
+            mover_a.body->contacts.top |= push_normal.y > 0.0f;
+            mover_a.body->contacts.bottom |= push_normal.y < 0.0f;
+            mover_a.body->contacts.left |= push_normal.x > 0.0f;
+            mover_a.body->contacts.right |= push_normal.x < 0.0f;
+        }
+        if (mover_b.body) {
+            mover_b.body->contacts.top |= -push_normal.y > 0.0f;
+            mover_b.body->contacts.bottom |= -push_normal.y < 0.0f;
+            mover_b.body->contacts.left |= -push_normal.x > 0.0f;
+            mover_b.body->contacts.right |= -push_normal.x < 0.0f;
+        }
 
         float share_a = 0.0f;
         float share_b = 0.0f;
@@ -215,10 +231,18 @@ resolveDynamicPair(Mover& mover_a, Mover& mover_b, float dt) noexcept
     if (!sweep_hit.hit || relative_velocity.dot(sweep_hit.normal) >= 0.0f)
         return;
 
-    if (sweep_hit.normal.y < 0.0f && mover_a.body)
-        mover_a.body->grounded = true;
-    if (sweep_hit.normal.y > 0.0f && mover_b.body)
-        mover_b.body->grounded = true;
+    if (mover_a.body) {
+        mover_a.body->contacts.top |= sweep_hit.normal.y > 0.0f;
+        mover_a.body->contacts.bottom |= sweep_hit.normal.y < 0.0f;
+        mover_a.body->contacts.left |= sweep_hit.normal.x > 0.0f;
+        mover_a.body->contacts.right |= sweep_hit.normal.x < 0.0f;
+    }
+    if (mover_b.body) {
+        mover_b.body->contacts.top |= -sweep_hit.normal.y > 0.0f;
+        mover_b.body->contacts.bottom |= -sweep_hit.normal.y < 0.0f;
+        mover_b.body->contacts.left |= -sweep_hit.normal.x > 0.0f;
+        mover_b.body->contacts.right |= -sweep_hit.normal.x < 0.0f;
+    }
 
     float share_a = 0.0f;
     float share_b = 0.0f;
@@ -285,7 +309,10 @@ CollisionSystem::fixedUpdate(ECSRegistry& registry, float dt)
         return;
 
     ECSView<cDynamicBody>(registry).each([](Entity, cDynamicBody& body) {
-        body.grounded = false;
+        body.contacts.top = false;
+        body.contacts.bottom = false;
+        body.contacts.left = false;
+        body.contacts.right = false;
     });
 
     std::vector<AABB2> static_boxes;
