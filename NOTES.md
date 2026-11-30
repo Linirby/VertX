@@ -7,6 +7,8 @@ smth else.
 
 ### TODO
 
+- find a way to show hello_multithreading example with more relevant diff
+
 ### IN PROGRESS
 
 ## KEEP FOR LATER

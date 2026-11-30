@@ -4,7 +4,9 @@
 #include <lili2d/components/box_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
 #include <lili2d/components/render2d.hpp>
+#include <lili2d/components/text.hpp>
 #include <lili2d/components/transform.hpp>
+#include <lili2d/components/ui_layout.hpp>
 #include <lili2d/components/velocity.hpp>
 #include <lili2d/core/action_map.hpp>
 #include <lili2d/core/engine_config.hpp>
@@ -13,9 +15,12 @@
 #include <lili2d/ecs/ecs_view.hpp>
 #include <lili2d/ecs/entity.hpp>
 #include <lili2d/entities/sprite.hpp>
+#include <lili2d/entities/text.hpp>
 #include <lili2d/geometry/vec2.hpp>
 #include <lili2d/physics/aabb_collider.hpp>
+#include <lili2d/render/gpu/pass_types.hpp>
 #include <random>
+#include <string>
 
 using namespace lili;
 
@@ -39,11 +44,6 @@ App::onInit()
 
     for (int i = 0; i < N_ENTITIES; ++i)
         spawnRandomBall();
-
-    std::cout << "Instructions\n"
-              << "SPACE: Spawn a new random ball entity\n"
-              << "BACKSPACE: Destroy a random ball entity\n"
-              << "M: Toggle Multithreading\n";
     getRenderer()->setCamera(&cam);
 
     ActionMap& action_map = ActionMap::get();
@@ -51,8 +51,50 @@ App::onInit()
     action_map.add("Down", { Key::S, Key::DOWN });
     action_map.add("Left", { Key::A, Key::LEFT });
     action_map.add("Right", { Key::D, Key::RIGHT });
-    action_map.add("Zoom", { Key::I }, { MouseButton::LEFT });
-    action_map.add("Dezoom", { Key::K }, { MouseButton::RIGHT });
+    action_map.add("Zoom", { Key::I });
+    action_map.add("Dezoom", { Key::K });
+
+    ECSRegistry& ecs_reg = getECSRegistry();
+    intruction_text = createText(
+        ecs_reg,
+        "CAMERA Controls\n"
+        "  WASD / ARROWS:            Move\n"
+        "  I/K:               Zoom/Dezoom\n\n"
+        "MAIN Controls\n"
+        "  SPACEBAR:       Spawn new ball\n"
+        "  BACKSPACE: Destroy random ball\n"
+        "  M:       Toggle multithreading",
+        {
+            .transform = { .scale = lili::Vec2(3.0f, 3.0f) },
+            .render2d = { .render_pass = lili::RenderLayer::UI },
+        }
+    );
+    ecs_reg.addComponents(
+        intruction_text,
+        cUILayout{
+            .offset = Vec2(-10.0f, -10.0f),
+            .anchor = Anchor::BOTTOM_RIGHT,
+            .pivot = Pivot::BOTTOM_RIGHT,
+        }
+    );
+
+    info_text = createText(
+        ecs_reg,
+        "",
+        {
+            .transform = { .scale = lili::Vec2(3.0f, 3.0f) },
+            .render2d = { .render_pass = lili::RenderLayer::UI },
+            .text = { .capacity = 64 },
+        }
+    );
+    ecs_reg.addComponents(
+        info_text,
+        cUILayout{
+            .offset = Vec2(10.0f, -10.0f),
+            .anchor = Anchor::BOTTOM_LEFT,
+            .pivot = Pivot::BOTTOM_LEFT,
+        }
+    );
 }
 
 void
@@ -71,7 +113,6 @@ App::onEvent(const Event& event)
                 destroyRandomBall();
             else if (kb.key == Key::M)
                 toggleMultithreading();
-            std::cout << "Total entities: " << spawned_entities.size() << "\n";
         }
     }
 }
@@ -102,27 +143,33 @@ App::onUpdate(float dt)
     if (action_map.isHeld("Dezoom"))
         cam_zoom -= dt;
     cam.setZoom(cam_zoom);
+
+    auto& ecs_reg = getECSRegistry();
+    auto& string_arena = ecs_reg.getStringArena();
+    auto& text = ecs_reg.getComponent<cText>(info_text);
+    string_arena.formatAt(
+        text,
+        "ENTITIES: {}\n"
+        "THREADS:  {}",
+        spawned_entities.size(),
+        getThreadPool()->getThreadCount()
+    );
 }
 
 void
 App::spawnRandomBall()
 {
     auto& gen = getRng();
-    Window* window = getWindow();
-    std::uniform_real_distribution<float> disX(
-        50.0f, static_cast<float>(window->getWidth()) - 50.0f
-    );
-    std::uniform_real_distribution<float> disY(
-        50.0f, static_cast<float>(window->getHeight()) - 50.0f
-    );
-    std::uniform_real_distribution<float> disVel(-200.0f, 200.0f);
+    std::uniform_real_distribution<float> disPos(-1000.0f, 1000.0f);
+    std::uniform_real_distribution<float> disVel(-400.0f, 400.0f);
     std::uniform_real_distribution<float> disScale(0.4f, 1.2f);
     std::uniform_real_distribution<float> disColor(0.2f, 1.0f);
 
-    Vec2 pos(disX(gen), disY(gen));
-    Vec2 vel(disVel(gen), disVel(gen));
+    Vec2 pos = Vec2(disPos(gen), disPos(gen));
+    Vec2 vel = Vec2(disVel(gen), disVel(gen));
     float scale = disScale(gen);
-    Vec4 color(disColor(gen), disColor(gen), disColor(gen), 1.0f);
+    Vec4 color = Vec4(disColor(gen), disColor(gen), disColor(gen), 1.0f);
+    float mass = disScale(gen);
 
     ECSRegistry& registry = getECSRegistry();
     Entity ent = createSprite(
@@ -146,7 +193,7 @@ App::spawnRandomBall()
         cVelocity{ vel.x, vel.y },
         cDynamicBody{
             .damping = { 0.0f, 0.0f },
-            .mass = 0.5f,
+            .mass = mass,
         },
         cBoxCollider{ .size = render_size }
     );
@@ -176,15 +223,11 @@ App::toggleMultithreading()
         EngineConfig new_config = current;
         new_config.thread_count_override = 0;
         configure(new_config);
-        std::cout << ">> MULTITHREADING: ON\n"
-                  << "   THREAD COUNT: " << getThreadPool()->getThreadCount();
         had_multithreading = true;
     } else {
         EngineConfig new_config = current;
         new_config.thread_count_override = 1;
         configure(new_config);
-        std::cout << ">> MULTITHREADING: OFF\n"
-                  << "   THREAD COUNT: " << getThreadPool()->getThreadCount();
         had_multithreading = false;
     }
 }

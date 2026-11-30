@@ -1,6 +1,7 @@
 #pragma once
 
 #include <lili2d/core/game.hpp>
+#include <lili2d/ecs/entity.hpp>
 #include <lili2d/render/common/camera.hpp>
 class App : public lili::Game
 {
@@ -31,4 +32,6 @@ private:
     bool had_multithreading = true;
     std::vector<lili::Entity> spawned_entities;
     lili::Camera cam;
+    lili::Entity intruction_text;
+    lili::Entity info_text;
 };
