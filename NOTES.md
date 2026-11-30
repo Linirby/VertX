@@ -8,6 +8,7 @@ smth else.
 ### TODO
 
 - find a way to show hello_multithreading example with more relevant diff
+- make `parallel_threshold` optional (default off / always multithread when requested), with a setter on `System<Components...>` (and keep explicit thresholds only on cheap built-in systems like `MovementSystem`)
 
 ### IN PROGRESS
 
