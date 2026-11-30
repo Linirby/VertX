@@ -120,7 +120,7 @@ int main() {
 
 ## Examples
 
-Check out the [`examples/`](examples/) directory for standalone demo projects covering shapes, sprites, animations, custom shaders, and ECS.
+Check out the [`examples/`](https://github.com/Linirby/Lili2D/tree/main/examples) directory for standalone demo projects covering shapes, sprites, animations, custom shaders, and ECS.
 
 ## Documentation
 

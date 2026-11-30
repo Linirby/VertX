@@ -231,6 +231,7 @@ private:
         custom_managers;
 };
 
+/// @brief Shorthand alias for AssetManager.
 using Assets = AssetManager;
 
 } // namespace lili

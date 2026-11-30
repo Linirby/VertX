@@ -7,12 +7,13 @@ namespace lili {
 /// @brief Physics component that reprensent a Dynamic Body
 struct cDynamicBody
 {
+    /// @brief Tracks which sides of the body touched something on the last tick
     struct Contacts
     {
-        bool top = false;
-        bool bottom = false;
-        bool left = false;
-        bool right = false;
+        bool top = false;    ///< Touching something above
+        bool bottom = false; ///< Touching something below (e.g. grounded :3)
+        bool left = false;   ///< Touching something on the left
+        bool right = false;  ///< Touching something on the right
     };
 
     Vec2 force = {};               ///< Force accumulator

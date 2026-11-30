@@ -5,9 +5,10 @@
 
 namespace lili {
 
-inline constexpr uint8_t default_font_cols = 16;
-inline constexpr uint8_t default_font_rows = 6;
+inline constexpr uint8_t default_font_cols = 16; ///< Columns in the built-in font atlas.
+inline constexpr uint8_t default_font_rows = 6;  ///< Rows in the built-in font atlas.
 
+/// @brief Embedded PNG bytes for the built-in fallback bitmap font.
 inline constexpr unsigned char default_font_png[] = {
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
     0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x50, 0x00, 0x00, 0x00, 0x30,
@@ -93,6 +94,7 @@ inline constexpr unsigned char default_font_png[] = {
     0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82
 };
 
+/// @brief Size in bytes of default_font_png.
 inline constexpr size_t default_font_png_len = sizeof(default_font_png);
 
 } // namespace lili

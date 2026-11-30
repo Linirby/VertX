@@ -104,6 +104,8 @@ public:
     /// @param the_white_pixel Fallback 1x1 white texture for untextured shapes.
     /// @param default_font Fallback bitmap font for text components without an
     /// explicit font.
+    /// @param alpha Interpolation factor (0..1) between previous and current
+    /// positions for smooth rendering between fixed ticks.
     static void
     render(
         ECSRegistry& registry,
