@@ -1,17 +1,5 @@
 # Notes
 
-There will be all current things I wanna remind without having to open github or
-smth else.
-
-## TASKS
-
-### TODO
-
-- find a way to show hello_multithreading example with more relevant diff
-- make `parallel_threshold` optional (default off / always multithread when requested), with a setter on `System<Components...>` (and keep explicit thresholds only on cheap built-in systems like `MovementSystem`)
-
-### IN PROGRESS
-
 ## KEEP FOR LATER
 
 - Build new TileMap2D system, the last was based on an old 3d project, and it was
