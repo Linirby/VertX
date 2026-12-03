@@ -1,6 +1,6 @@
 #include "game.hpp"
+#include "nbody_system.hpp"
 
-#include <iostream>
 #include <lili2d/components/box_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
 #include <lili2d/components/render2d.hpp>
@@ -157,16 +157,22 @@ App::onUpdate(float dt)
 }
 
 void
+App::onFixedUpdate(float dt)
+{
+    Game::onFixedUpdate(dt);
+
+    NBodySystem::fixedUpdate(getECSRegistry(), dt, getThreadPool());
+}
+
+void
 App::spawnRandomBall()
 {
     auto& gen = getRng();
     std::uniform_real_distribution<float> disPos(-1000.0f, 1000.0f);
-    std::uniform_real_distribution<float> disVel(-400.0f, 400.0f);
     std::uniform_real_distribution<float> disScale(0.4f, 1.2f);
     std::uniform_real_distribution<float> disColor(0.2f, 1.0f);
 
     Vec2 pos = Vec2(disPos(gen), disPos(gen));
-    Vec2 vel = Vec2(disVel(gen), disVel(gen));
     float scale = disScale(gen);
     Vec4 color = Vec4(disColor(gen), disColor(gen), disColor(gen), 1.0f);
     float mass = disScale(gen);
@@ -187,15 +193,13 @@ App::spawnRandomBall()
             },
         }
     );
-    auto render_size = registry.getComponent<cRender2D>(ent).size;
     registry.addComponents(
         ent,
-        cVelocity{ vel.x, vel.y },
+        cVelocity{},
         cDynamicBody{
             .damping = { 0.0f, 0.0f },
             .mass = mass,
-        },
-        cBoxCollider{ .size = render_size }
+        }
     );
     spawned_entities.push_back(ent);
 }

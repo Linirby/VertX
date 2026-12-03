@@ -18,6 +18,8 @@ public:
     onEvent(const lili::Event& event) override;
     void
     onUpdate(float dt) override;
+    void
+    onFixedUpdate(float dt) override;
 
 private:
     void
