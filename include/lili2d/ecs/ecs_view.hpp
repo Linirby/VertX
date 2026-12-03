@@ -219,7 +219,7 @@ public:
     parallelEach(
         ThreadPool* thread_pool,
         Func&& fn,
-        size_t parallel_threshold = 1000
+        size_t parallel_threshold = 2
     ) const
     {
         if (!lead_pool || lead_pool->empty())

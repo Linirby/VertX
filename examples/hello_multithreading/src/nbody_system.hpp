@@ -26,7 +26,7 @@ public:
     )
     {
         NBodySystem sys;
-        sys.parallel_threshold = 32;
+        sys.setParallelThreshold(0);
         sys.run(registry, dt, thread_pool);
     }
 

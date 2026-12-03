@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstddef>
+#include <cstdint>
 
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/ecs/ecs_registry.hpp"
@@ -37,10 +37,25 @@ public:
     /// @brief Virtual destructor.
     virtual ~System() = default;
 
-    /// @brief The entity count threshold at which multithreading is enabled.
-    /// If the component pool size is below this threshold, it executes
-    /// sequentially on the main thread.
-    size_t parallel_threshold = 1000;
+    /// @brief Set the entity count threshold at which multithreading is
+    /// enabled.
+    /// @param threshold The threshold you want to use.
+    void
+    setParallelThreshold(uint32_t threshold) noexcept
+    {
+        if (threshold < 2)
+            threshold = 2;
+        parallel_threshold = threshold;
+    }
+
+    /// @brief Get the entity count threshold at which multithreading is
+    /// enabled.
+    /// @return The entity count threshold.
+    [[nodiscard]] uint32_t
+    getParallelThreshold() const noexcept
+    {
+        return parallel_threshold;
+    }
 
     /// @brief Virtual method that the user overrides to define logic for a
     /// single entity.
@@ -68,6 +83,9 @@ public:
             parallel_threshold
         );
     }
+
+private:
+    uint32_t parallel_threshold = 2;
 };
 
 } // namespace lili

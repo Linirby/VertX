@@ -298,7 +298,7 @@ TEST_CASE("ECS System<...Components> and addComponents", "[ecs][system]")
     class TestMoveSystem : public System<Position, Velocity>
     {
     public:
-        TestMoveSystem() { parallel_threshold = 4; }
+        TestMoveSystem() { setParallelThreshold(4); }
 
         void
         updateEntity(
