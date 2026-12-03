@@ -171,10 +171,12 @@ App::spawnRandomBall()
     std::uniform_real_distribution<float> disPos(-1000.0f, 1000.0f);
     std::uniform_real_distribution<float> disScale(0.4f, 1.2f);
     std::uniform_real_distribution<float> disColor(0.2f, 1.0f);
+    std::uniform_real_distribution<float> disVel(-10.0f, 10.0f);
 
     Vec2 pos = Vec2(disPos(gen), disPos(gen));
     float scale = disScale(gen);
     Vec4 color = Vec4(disColor(gen), disColor(gen), disColor(gen), 1.0f);
+    Vec2 vel = Vec2(disVel(gen), disVel(gen));
     float mass = disScale(gen);
 
     ECSRegistry& registry = getECSRegistry();
@@ -195,7 +197,7 @@ App::spawnRandomBall()
     );
     registry.addComponents(
         ent,
-        cVelocity{},
+        cVelocity{ vel.x, vel.y },
         cDynamicBody{
             .damping = { 0.0f, 0.0f },
             .mass = mass,

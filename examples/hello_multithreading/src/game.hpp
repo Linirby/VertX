@@ -22,18 +22,18 @@ public:
     onFixedUpdate(float dt) override;
 
 private:
-    void
-    spawnRandomBall();
-    void
-    destroyRandomBall();
-    void
-    toggleMultithreading();
-
-    static constexpr int N_ENTITIES = 100;
+    static constexpr int N_ENTITIES = 500;
 
     bool had_multithreading = true;
     std::vector<lili::Entity> spawned_entities;
     lili::Camera cam;
     lili::Entity intruction_text;
     lili::Entity info_text;
+
+    void
+    spawnRandomBall();
+    void
+    destroyRandomBall();
+    void
+    toggleMultithreading();
 };
