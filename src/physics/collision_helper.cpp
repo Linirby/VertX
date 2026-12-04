@@ -54,7 +54,7 @@ isBlockedInDirection(uint8_t blocked_sides, Vec2 direction) noexcept
 AABB2
 makeWorldAABB(
     const cTransform& transform,
-    const cBoxCollider& collider
+    const cRectCollider& collider
 ) noexcept
 {
     auto apply_scale = [](Vec2 value, Vec2 scale) -> Vec2 {

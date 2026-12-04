@@ -35,7 +35,7 @@ isBlockedInDirection(uint8_t blocked_sides, Vec2 direction) noexcept;
 [[nodiscard]] AABB2
 makeWorldAABB(
     const cTransform& transform,
-    const cBoxCollider& collider
+    const cRectCollider& collider
 ) noexcept;
 
 [[nodiscard]] uint8_t

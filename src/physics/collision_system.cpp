@@ -31,7 +31,7 @@ struct Mover
 {
     cTransform* transform;
     cVelocity* velocity;
-    const cBoxCollider* collider;
+    const cRectCollider* collider;
     cDynamicBody* body;
     uint8_t blocked_sides = BlockedSide::NONE;
 };
@@ -316,21 +316,21 @@ CollisionSystem::fixedUpdate(ECSRegistry& registry, float dt)
     });
 
     std::vector<AABB2> static_boxes;
-    ECSView<cTransform, cBoxCollider>(registry).each(
+    ECSView<cTransform, cRectCollider>(registry).each(
         [&](Entity entity,
             const cTransform& transform,
-            const cBoxCollider& collider) {
+            const cRectCollider& collider) {
             if (collider.physical && !registry.hasComponent<cVelocity>(entity))
                 static_boxes.push_back(makeWorldAABB(transform, collider));
         }
     );
 
     std::vector<Mover> movers;
-    ECSView<cTransform, cVelocity, cBoxCollider>(registry).each(
+    ECSView<cTransform, cVelocity, cRectCollider>(registry).each(
         [&](Entity entity,
             cTransform& transform,
             cVelocity& velocity,
-            const cBoxCollider& collider) {
+            const cRectCollider& collider) {
             if (!collider.physical)
                 return;
             auto* body = registry.hasComponent<cDynamicBody>(entity)

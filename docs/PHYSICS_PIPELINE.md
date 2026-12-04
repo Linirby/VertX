@@ -52,7 +52,7 @@ flowchart TD
 
 ### 5. `CollisionSystem` (Swept-AABB on `cTransform` + `cBoxCollider`)
 
-- Resets `grounded = false`, then sweeps each moving box along `vel * dt` against other [cBoxCollider](file:///home/lili/Documents/VertX/include/lili2d/components/box_collider.hpp) boxes.
+- Resets `grounded = false`, then sweeps each moving box along `vel * dt` against other [cBoxCollider](file:///home/lili/Documents/VertX/include/lili2d/components/rect_collider.hpp) boxes.
 - **How Swept-AABB works:** Inflates the target box by the moving box's half-size (Minkowski sum), then casts a ray from the moving center along `vel * dt` to find the exact hit fraction `t` in `[0, 1]` and surface `normal`, preventing high-speed tunneling.
 - **On solid hit (`physical == true`):**
   - Slides/bounces `cVelocity` along the surface using `bounciness` and `contact_friction`.

@@ -334,7 +334,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
     registry.addComponents(
         floor,
         cTransform{ .pos = { 0.0f, 100.0f } },
-        cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 200.0f, 20.0f } }
+        cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 200.0f, 20.0f } }
     );
 
     SECTION("Landing on floor stops flush and sets bottom contact")
@@ -349,7 +349,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
                 .x = 0.0f,
                 .y = 100.0f,
             }, // delta.y = 10 px -> hits at t = 0.5
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
             cDynamicBody{}
         );
 
@@ -374,7 +374,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
         registry.addComponents(
             wall,
             cTransform{ .pos = { 50.0f, 0.0f } },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 4.0f, 100.0f } }
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 4.0f, 100.0f } }
         );
 
         // Fast 10x10 box at x = 0 moving +2000 px/s (delta.x = 200 px!)
@@ -383,7 +383,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             bullet,
             cTransform{ .pos = { 0.0f, 0.0f } },
             cVelocity{ .x = 2000.0f, .y = 0.0f },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 10.0f, 10.0f } }
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 10.0f, 10.0f } }
         );
 
         CollisionSystem::fixedUpdate(registry, dt);
@@ -402,7 +402,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
         registry.addComponents(
             wall,
             cTransform{ .pos = { 60.0f, 0.0f } },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 200.0f } }
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 200.0f } }
         );
 
         // 20x20 box at (32, 75): 8 px from wall, 5 px from floor
@@ -411,7 +411,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             player,
             cTransform{ .pos = { 32.0f, 75.0f } },
             cVelocity{ .x = 100.0f, .y = 100.0f }, // delta = (10, 10)
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
             cDynamicBody{}
         );
 
@@ -429,21 +429,24 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
         CHECK_FALSE(body.contacts.left);
     }
 
-    SECTION("Diagonal movement into ceiling+left wall sets top and left contacts")
+    SECTION(
+        "Diagonal movement into ceiling+left wall sets top and left contacts"
+    )
     {
         // Ceiling: centered at (0, 0), size (200, 20) -> bottom face at y = 10
         Entity ceiling = registry.createEntity();
         registry.addComponents(
             ceiling,
             cTransform{ .pos = { 0.0f, 0.0f } },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 200.0f, 20.0f } }
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 200.0f, 20.0f } }
         );
-        // Left wall: centered at (-60, 0), size (20, 200) -> right face at x = -50
+        // Left wall: centered at (-60, 0), size (20, 200) -> right face at x =
+        // -50
         Entity wall = registry.createEntity();
         registry.addComponents(
             wall,
             cTransform{ .pos = { -60.0f, 0.0f } },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 200.0f } }
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 200.0f } }
         );
 
         // 20x20 box at (-32, 25): 8 px from left wall, 5 px from ceiling
@@ -452,7 +455,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             player,
             cTransform{ .pos = { -32.0f, 25.0f } },
             cVelocity{ .x = -100.0f, .y = -100.0f },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
             cDynamicBody{}
         );
 
@@ -478,7 +481,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             player,
             cTransform{ .pos = { 0.0f, 84.0f } },
             cVelocity{ .x = 0.0f, .y = 50.0f },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
             cDynamicBody{}
         );
 
@@ -499,7 +502,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             ball,
             cTransform{ .pos = { 0.0f, 75.0f } },
             cVelocity{ .x = 0.0f, .y = 100.0f },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 20.0f, 20.0f } },
             cDynamicBody{ .bounciness = 0.5f }
         );
 
@@ -515,7 +518,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
         registry.addComponents(
             trigger,
             cTransform{ .pos = { 20.0f, 0.0f } },
-            cBoxCollider{
+            cRectCollider{
                 .offset = { 0.0f, 0.0f },
                 .size = { 10.0f, 100.0f },
                 .physical = false,
@@ -527,7 +530,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             mover,
             cTransform{ .pos = { 0.0f, 0.0f } },
             cVelocity{ .x = 500.0f, .y = 0.0f },
-            cBoxCollider{ .offset = { 0.0f, 0.0f }, .size = { 10.0f, 10.0f } }
+            cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 10.0f, 10.0f } }
         );
 
         CollisionSystem::fixedUpdate(registry, dt);
@@ -551,14 +554,14 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             a,
             cTransform{ .pos = { 0.0f, 0.0f } },
             cVelocity{ .x = 100.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
         );
         registry.addComponents(
             b,
             cTransform{ .pos = { 20.0f, 0.0f } },
             cVelocity{ .x = -100.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
         );
 
@@ -578,14 +581,14 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             a,
             cTransform{ .pos = { 0.0f, 0.0f } },
             cVelocity{ .x = 100.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .bounciness = 0.0f, .mass = 10.0f }
         );
         registry.addComponents(
             b,
             cTransform{ .pos = { 15.0f, 0.0f } },
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .bounciness = 0.0f, .mass = 10.0f }
         );
 
@@ -606,14 +609,14 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             light,
             cTransform{ .pos = { 0.0f, 0.0f } },
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 1.0f }
         );
         registry.addComponents(
             heavy,
             cTransform{ .pos = { 6.0f, 0.0f } }, // 4px overlap
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 3.0f }
         );
 
@@ -631,7 +634,9 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
         );
     }
 
-    SECTION("Landing on top of another dynamic body sets opposite vertical contacts")
+    SECTION(
+        "Landing on top of another dynamic body sets opposite vertical contacts"
+    )
     {
         Entity top = registry.createEntity();
         Entity bottom = registry.createEntity();
@@ -639,14 +644,14 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             top,
             cTransform{ .pos = { 0.0f, 0.0f } },
             cVelocity{ .x = 0.0f, .y = 100.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
         registry.addComponents(
             bottom,
             cTransform{ .pos = { 0.0f, 15.0f } },
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
 
@@ -663,7 +668,9 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
         CHECK_FALSE(bottom_contacts.bottom);
     }
 
-    SECTION("Horizontal dynamic collision sets opposite left and right contacts")
+    SECTION(
+        "Horizontal dynamic collision sets opposite left and right contacts"
+    )
     {
         Entity left_body = registry.createEntity();
         Entity right_body = registry.createEntity();
@@ -671,14 +678,14 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             left_body,
             cTransform{ .pos = { 0.0f, 0.0f } },
             cVelocity{ .x = 100.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
         registry.addComponents(
             right_body,
             cTransform{ .pos = { 15.0f, 0.0f } },
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
 
@@ -701,7 +708,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
         registry.addComponents(
             wall,
             cTransform{ .pos = { 30.0f, 0.0f } },
-            cBoxCollider{ .size = { 10.0f, 100.0f } } // left face at x = 25
+            cRectCollider{ .size = { 10.0f, 100.0f } } // left face at x = 25
         );
 
         Entity pusher = registry.createEntity();
@@ -710,7 +717,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             pusher,
             cTransform{ .pos = { 5.0f, 0.0f } },
             cVelocity{ .x = 200.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
         registry.addComponents(
@@ -718,7 +725,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cTransform{
                 .pos = { 20.0f, 0.0f } }, // right face already at x = 25
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
 
@@ -738,13 +745,13 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
         registry.addComponents(
             right_wall,
             cTransform{ .pos = { 30.0f, 0.0f } },
-            cBoxCollider{ .size = { 10.0f, 100.0f } }
+            cRectCollider{ .size = { 10.0f, 100.0f } }
         );
         Entity bottom_wall = registry.createEntity();
         registry.addComponents(
             bottom_wall,
             cTransform{ .pos = { 0.0f, 30.0f } },
-            cBoxCollider{ .size = { 100.0f, 10.0f } }
+            cRectCollider{ .size = { 100.0f, 10.0f } }
         );
 
         // Light body already stuck in bottom-right corner at (20, 20)
@@ -753,7 +760,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cornered,
             cTransform{ .pos = { 20.0f, 20.0f } },
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 1.0f }
         );
 
@@ -763,7 +770,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             pusher,
             cTransform{ .pos = { 5.0f, 20.0f } },
             cVelocity{ .x = 200.0f, .y = 200.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
 
@@ -793,7 +800,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
         registry.addComponents(
             wall,
             cTransform{ .pos = { 40.0f, 0.0f } },
-            cBoxCollider{ .size = { 10.0f, 100.0f } } // left face at x = 35
+            cRectCollider{ .size = { 10.0f, 100.0f } } // left face at x = 35
         );
 
         Entity body_a = registry.createEntity();
@@ -803,14 +810,14 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             body_a,
             cTransform{ .pos = { 5.0f, 0.0f } },
             cVelocity{ .x = 200.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 10.0f }
         );
         registry.addComponents(
             body_b,
             cTransform{ .pos = { 20.0f, 0.0f } },
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 1.0f }
         );
         registry.addComponents(
@@ -818,7 +825,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cTransform{
                 .pos = { 30.0f, 0.0f } }, // flush against wall at x = 35
             cVelocity{ .x = 0.0f, .y = 0.0f },
-            cBoxCollider{ .size = { 10.0f, 10.0f } },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
             cDynamicBody{ .mass = 1.0f }
         );
 
