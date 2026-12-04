@@ -1,8 +1,8 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include "lili2d/components/box_collider.hpp"
 #include "lili2d/components/dynamic_body.hpp"
+#include "lili2d/components/rect_collider.hpp"
 #include "lili2d/components/transform.hpp"
 #include "lili2d/components/velocity.hpp"
 #include "lili2d/ecs/ecs_registry.hpp"

@@ -1,8 +1,8 @@
 #include "game.hpp"
 #include "nbody_system.hpp"
 
-#include <lili2d/components/box_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
+#include <lili2d/components/rect_collider.hpp>
 #include <lili2d/components/render2d.hpp>
 #include <lili2d/components/text.hpp>
 #include <lili2d/components/transform.hpp>

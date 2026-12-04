@@ -14,7 +14,7 @@ struct cRectCollider
 
 static_assert(
     std::is_trivially_copyable_v<cRectCollider>,
-    "cBoxCollider component must be trivially copyable"
+    "cRectCollider component must be trivially copyable"
 );
 
 } // namespace lili

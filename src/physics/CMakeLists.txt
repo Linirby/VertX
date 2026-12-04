@@ -1,5 +1,8 @@
 add_library(lili_physics OBJECT
-    collision_helper.cpp
+    collision/narrowphase_aabb.cpp
+    collision/narrowphase_circle.cpp
+    collision/solver.cpp
+    collision/types.cpp
     collision_system.cpp
     dynamic_body_system.cpp
     movement_system.cpp

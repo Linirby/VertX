@@ -1,12 +1,12 @@
 #pragma once
 
-#include "lili2d/components/box_collider.hpp"
+#include "lili2d/components/dynamic_body.hpp"
+#include "lili2d/components/rect_collider.hpp"
 #include "lili2d/components/transform.hpp"
+#include "lili2d/components/velocity.hpp"
 #include "lili2d/geometry/vec2.hpp"
 #include "lili2d/physics/aabb_collider.hpp"
-
 #include <cstdint>
-#include <vector>
 
 namespace lili::detail {
 
@@ -23,7 +23,23 @@ struct SweepHit
 {
     bool hit = false;
     float hit_fraction = 1.0f;
-    Vec2 normal = {};
+    Vec2 normal{};
+};
+
+struct OverlapHit
+{
+    bool hit = false;
+    float depth = 0.0f;
+    Vec2 normal{};
+};
+
+struct Mover
+{
+    cTransform* transform;
+    cVelocity* velocity;
+    const cRectCollider* collider;
+    cDynamicBody* body;
+    uint8_t blocked_sides = BlockedSide::NONE;
 };
 
 [[nodiscard]] uint8_t
@@ -36,27 +52,6 @@ isBlockedInDirection(uint8_t blocked_sides, Vec2 direction) noexcept;
 makeWorldAABB(
     const cTransform& transform,
     const cRectCollider& collider
-) noexcept;
-
-[[nodiscard]] uint8_t
-detectTouchingStaticSides(
-    const AABB2& mover_box,
-    const std::vector<AABB2>& static_boxes
-) noexcept;
-
-[[nodiscard]] SweepHit
-sweepAABB(
-    const AABB2& moving_box,
-    Vec2 movement_delta,
-    const AABB2& target_box
-) noexcept;
-
-[[nodiscard]] bool
-computeOverlap(
-    const AABB2& box_a,
-    const AABB2& box_b,
-    Vec2& push_normal,
-    float& overlap_depth
 ) noexcept;
 
 } // namespace lili::detail

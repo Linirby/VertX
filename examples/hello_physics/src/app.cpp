@@ -1,7 +1,7 @@
 #include "app.hpp"
 
-#include <lili2d/components/box_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
+#include <lili2d/components/rect_collider.hpp>
 #include <lili2d/components/transform.hpp>
 #include <lili2d/components/ui_layout.hpp>
 #include <lili2d/components/velocity.hpp>
@@ -48,7 +48,7 @@ Game::onInit()
         test_entity,
         lili::cVelocity{},
         lili::cDynamicBody{ .damping = DAMPING },
-        lili::cBoxCollider{ .size = lili::Vec2(50.0f, 50.0f) }
+        lili::cRectCollider{ .size = lili::Vec2(50.0f, 50.0f) }
     );
 
     lili::Vec2 win_size = getWindow()->getSize();
@@ -60,7 +60,7 @@ Game::onInit()
         }
     );
     ecs_reg.addComponents(
-        borders[0], lili::cBoxCollider{ .size = lili::Vec2(win_size.x, 50.0f) }
+        borders[0], lili::cRectCollider{ .size = lili::Vec2(win_size.x, 50.0f) }
     );
     borders[1] = lili::createRect(
         ecs_reg,
@@ -70,7 +70,7 @@ Game::onInit()
         }
     );
     ecs_reg.addComponents(
-        borders[1], lili::cBoxCollider{ .size = lili::Vec2(win_size.x, 50.0f) }
+        borders[1], lili::cRectCollider{ .size = lili::Vec2(win_size.x, 50.0f) }
     );
     borders[2] = lili::createRect(
         ecs_reg,
@@ -80,7 +80,7 @@ Game::onInit()
         }
     );
     ecs_reg.addComponents(
-        borders[2], lili::cBoxCollider{ .size = lili::Vec2(50.0f, win_size.y) }
+        borders[2], lili::cRectCollider{ .size = lili::Vec2(50.0f, win_size.y) }
     );
     borders[3] = lili::createRect(
         ecs_reg,
@@ -92,7 +92,7 @@ Game::onInit()
         }
     );
     ecs_reg.addComponents(
-        borders[3], lili::cBoxCollider{ .size = lili::Vec2(50.0f, win_size.y) }
+        borders[3], lili::cRectCollider{ .size = lili::Vec2(50.0f, win_size.y) }
     );
 
     blue_box = lili::createRect(
@@ -110,7 +110,7 @@ Game::onInit()
         blue_box,
         lili::cVelocity{},
         lili::cDynamicBody{ .damping = DAMPING, .mass = 3.0f },
-        lili::cBoxCollider{ .size = lili::Vec2(50.0f, 50.0f) }
+        lili::cRectCollider{ .size = lili::Vec2(50.0f, 50.0f) }
     );
 
     intruction_text = lili::createText(
