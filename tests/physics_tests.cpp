@@ -1,6 +1,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include "lili2d/components/circle_collider.hpp"
 #include "lili2d/components/dynamic_body.hpp"
 #include "lili2d/components/rect_collider.hpp"
 #include "lili2d/components/transform.hpp"
@@ -842,5 +843,272 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             CHECK(bx <= cx - 10.0f + 1e-3f);
             CHECK(ax <= bx - 10.0f + 1e-3f);
         }
+    }
+}
+
+TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
+{
+    ECSRegistry registry;
+    constexpr float dt = 0.1f;
+
+    SECTION("Circle landing on static rect floor stops flush and sets bottom")
+    {
+        // Floor top at y = 90
+        Entity floor = registry.createEntity();
+        registry.addComponents(
+            floor,
+            cTransform{ .pos = { 0.0f, 100.0f } },
+            cRectCollider{ .size = { 200.0f, 20.0f } }
+        );
+
+        // Circle r=10 at y=75 -> bottom at y=85 (5 px above floor), dy = 10 px
+        Entity ball = registry.createEntity();
+        registry.addComponents(
+            ball,
+            cTransform{ .pos = { 0.0f, 75.0f } },
+            cVelocity{ .x = 0.0f, .y = 100.0f },
+            cCircleCollider{ .radius = 10.0f },
+            cDynamicBody{}
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+        MovementSystem::fixedUpdate(registry, dt, nullptr);
+
+        const auto& trans = registry.getComponent<cTransform>(ball);
+        const auto& body = registry.getComponent<cDynamicBody>(ball);
+
+        CHECK(trans.pos.y == Catch::Approx(80.0f));
+        CHECK(body.contacts.bottom);
+        CHECK_FALSE(body.contacts.top);
+        CHECK_FALSE(body.contacts.left);
+        CHECK_FALSE(body.contacts.right);
+    }
+
+    SECTION("High-speed circle does not tunnel through thin static wall")
+    {
+        // Thin wall: left face at x = 48
+        Entity wall = registry.createEntity();
+        registry.addComponents(
+            wall,
+            cTransform{ .pos = { 50.0f, 0.0f } },
+            cRectCollider{ .size = { 4.0f, 100.0f } }
+        );
+
+        Entity bullet = registry.createEntity();
+        registry.addComponents(
+            bullet,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cVelocity{ .x = 2000.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+        MovementSystem::fixedUpdate(registry, dt, nullptr);
+
+        // Rightmost point touches x = 48 -> center at x = 43
+        CHECK(
+            registry.getComponent<cTransform>(bullet).pos.x ==
+            Catch::Approx(43.0f)
+        );
+    }
+
+    SECTION("Circle hitting static rect corner bounces diagonally")
+    {
+        // Box covering [10, 30] x [10, 30] -> top-left corner at (10, 10)
+        Entity box = registry.createEntity();
+        registry.addComponents(
+            box,
+            cTransform{ .pos = { 20.0f, 20.0f } },
+            cRectCollider{ .size = { 20.0f, 20.0f } }
+        );
+
+        // Circle r=5 approaching corner (10, 10) head-on along 45 deg diagonal
+        Entity ball = registry.createEntity();
+        registry.addComponents(
+            ball,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cVelocity{ .x = 100.0f, .y = 100.0f },
+            cCircleCollider{ .radius = 5.0f },
+            cDynamicBody{ .bounciness = 1.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+
+        const auto& vel = registry.getComponent<cVelocity>(ball);
+        CHECK(vel.x == Catch::Approx(-100.0f));
+        CHECK(vel.y == Catch::Approx(-100.0f));
+    }
+
+    SECTION("Circle overlapping static rect is pushed out cleanly")
+    {
+        // Floor top at y = 90
+        Entity floor = registry.createEntity();
+        registry.addComponents(
+            floor,
+            cTransform{ .pos = { 0.0f, 100.0f } },
+            cRectCollider{ .size = { 200.0f, 20.0f } }
+        );
+
+        // Circle r=10 with center inside floor at y=93 -> nearest edge is top
+        // at y=90 (dist=3), so push up by 10+3=13 -> center at y=80
+        Entity ball = registry.createEntity();
+        registry.addComponents(
+            ball,
+            cTransform{ .pos = { 0.0f, 93.0f } },
+            cVelocity{ .x = 0.0f, .y = 50.0f },
+            cCircleCollider{ .radius = 10.0f },
+            cDynamicBody{}
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+        MovementSystem::fixedUpdate(registry, dt, nullptr);
+
+        CHECK(
+            registry.getComponent<cTransform>(ball).pos.y ==
+            Catch::Approx(80.0f)
+        );
+        CHECK(registry.getComponent<cDynamicBody>(ball).contacts.bottom);
+    }
+
+    SECTION("Dynamic circle bounces off static circle")
+    {
+        Entity bumper = registry.createEntity();
+        registry.addComponents(
+            bumper,
+            cTransform{ .pos = { 20.0f, 0.0f } },
+            cCircleCollider{ .radius = 5.0f }
+        );
+
+        Entity ball = registry.createEntity();
+        registry.addComponents(
+            ball,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cVelocity{ .x = 200.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f },
+            cDynamicBody{ .bounciness = 1.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+
+        const auto& vel = registry.getComponent<cVelocity>(ball);
+        CHECK(vel.x == Catch::Approx(-200.0f));
+        CHECK(registry.getComponent<cDynamicBody>(ball).contacts.right);
+    }
+
+    SECTION("Non-physical circle trigger does not block movement")
+    {
+        Entity trigger = registry.createEntity();
+        registry.addComponents(
+            trigger,
+            cTransform{ .pos = { 20.0f, 0.0f } },
+            cCircleCollider{ .radius = 10.0f, .physical = false }
+        );
+
+        Entity ball = registry.createEntity();
+        registry.addComponents(
+            ball,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cVelocity{ .x = 500.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+        MovementSystem::fixedUpdate(registry, dt, nullptr);
+
+        CHECK(
+            registry.getComponent<cTransform>(ball).pos.x ==
+            Catch::Approx(50.0f)
+        );
+    }
+
+    SECTION("Dynamic circle vs dynamic circle elastic collision swaps velocity")
+    {
+        Entity a = registry.createEntity();
+        Entity b = registry.createEntity();
+        registry.addComponents(
+            a,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cVelocity{ .x = 100.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f },
+            cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
+        );
+        registry.addComponents(
+            b,
+            cTransform{ .pos = { 20.0f, 0.0f } },
+            cVelocity{ .x = -100.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f },
+            cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+
+        CHECK(registry.getComponent<cVelocity>(a).x == Catch::Approx(-100.0f));
+        CHECK(registry.getComponent<cVelocity>(b).x == Catch::Approx(100.0f));
+    }
+
+    SECTION("Dynamic circle vs dynamic rect elastic collision swaps velocity")
+    {
+        Entity rect = registry.createEntity();
+        Entity ball = registry.createEntity();
+        registry.addComponents(
+            rect,
+            cTransform{ .pos = { 0.0f, 0.0f } },
+            cVelocity{ .x = 100.0f, .y = 0.0f },
+            cRectCollider{ .size = { 10.0f, 10.0f } },
+            cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
+        );
+        registry.addComponents(
+            ball,
+            cTransform{ .pos = { 20.0f, 0.0f } },
+            cVelocity{ .x = -100.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f },
+            cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+
+        CHECK(
+            registry.getComponent<cVelocity>(rect).x == Catch::Approx(-100.0f)
+        );
+        CHECK(
+            registry.getComponent<cVelocity>(ball).x == Catch::Approx(100.0f)
+        );
+    }
+
+    SECTION(
+        "Dynamic circle pinned against static wall cannot be shoved through"
+    )
+    {
+        Entity wall = registry.createEntity();
+        registry.addComponents(
+            wall,
+            cTransform{ .pos = { 30.0f, 0.0f } },
+            cRectCollider{ .size = { 10.0f, 100.0f } } // left face at x = 25
+        );
+
+        Entity pusher = registry.createEntity();
+        Entity pinned = registry.createEntity();
+        registry.addComponents(
+            pusher,
+            cTransform{ .pos = { 5.0f, 0.0f } },
+            cVelocity{ .x = 200.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f },
+            cDynamicBody{ .mass = 10.0f }
+        );
+        registry.addComponents(
+            pinned,
+            cTransform{ .pos = { 20.0f, 0.0f } }, // right edge flush at x = 25
+            cVelocity{ .x = 0.0f, .y = 0.0f },
+            cCircleCollider{ .radius = 5.0f },
+            cDynamicBody{ .mass = 1.0f }
+        );
+
+        CollisionSystem::fixedUpdate(registry, dt);
+        MovementSystem::fixedUpdate(registry, dt, nullptr);
+
+        const auto& pusher_pos = registry.getComponent<cTransform>(pusher).pos;
+        const auto& pinned_pos = registry.getComponent<cTransform>(pinned).pos;
+        CHECK(pinned_pos.x <= 20.0f + 1e-4f);
+        CHECK(pusher_pos.x <= pinned_pos.x - 10.0f + 1e-4f);
     }
 }

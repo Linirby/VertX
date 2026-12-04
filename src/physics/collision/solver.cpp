@@ -2,7 +2,6 @@
 
 #include "lili2d/components/dynamic_body.hpp"
 #include "lili2d/components/velocity.hpp"
-#include "lili2d/physics/aabb_collider.hpp"
 #include "physics/collision/narrowphase.hpp"
 #include "physics/collision/types.hpp"
 
@@ -33,12 +32,16 @@ recordContact(cDynamicBody* body, Vec2 normal) noexcept
     if (!body)
         return;
 
-    body->contacts.top |= normal.y > 0.0f;
-    body->contacts.bottom |= normal.y < 0.0f;
-    body->contacts.left |= normal.x > 0.0f;
-    body->contacts.right |= normal.x < 0.0f;
+    constexpr float contact_threshold = 0.5f;
+    body->contacts.top |= normal.y > contact_threshold;
+    body->contacts.bottom |= normal.y < -contact_threshold;
+    body->contacts.left |= normal.x > contact_threshold;
+    body->contacts.right |= normal.x < -contact_threshold;
 }
 
+// Computes each body's push share along push_normal (pushes A forward, B
+// backward). A body pinned against a wall gets 0 share (infinite mass) and
+// propagates its pinning to the other body.
 [[nodiscard]] std::optional<MassShares>
 computeMassShares(Mover& mover_a, Mover& mover_b, Vec2 push_normal) noexcept
 {
@@ -111,12 +114,13 @@ applyPairImpulse(
 void
 pushOutOverlappingStatic(
     Mover& mover,
-    const std::vector<AABB2>& static_rects
+    const std::vector<ColliderShape>& static_shapes
 ) noexcept
 {
-    for (const AABB2& wall : static_rects) {
-        AABB2 mover_box = makeWorldAABB(*mover.transform, *mover.collider);
-        OverlapHit overlap = computeOverlap(mover_box, wall);
+    for (const ColliderShape& wall : static_shapes) {
+        ColliderShape mover_shape =
+            makeWorldShape(*mover.transform, mover.collider);
+        OverlapHit overlap = computeOverlap(mover_shape, wall);
         if (!overlap.hit)
             continue;
 
@@ -137,17 +141,18 @@ pushOutOverlappingStatic(
 void
 sweepAlongMovement(
     Mover& mover,
-    const std::vector<AABB2>& static_rects,
+    const std::vector<ColliderShape>& static_shapes,
     float dt
 ) noexcept
 {
     for (int pass = 0; pass < 3; ++pass) {
-        AABB2 mover_box = makeWorldAABB(*mover.transform, *mover.collider);
+        ColliderShape mover_shape =
+            makeWorldShape(*mover.transform, mover.collider);
         Vec2 movement_delta = Vec2(mover.velocity->x, mover.velocity->y) * dt;
 
         SweepHit earliest_hit;
-        for (const AABB2& wall : static_rects) {
-            SweepHit candidate = sweepAABB(mover_box, movement_delta, wall);
+        for (const ColliderShape& wall : static_shapes) {
+            SweepHit candidate = sweepShape(mover_shape, movement_delta, wall);
             if (candidate.hit &&
                 candidate.hit_fraction < earliest_hit.hit_fraction)
                 earliest_hit = candidate;
@@ -191,11 +196,11 @@ sweepAlongMovement(
 resolveDynamicOverlap(
     Mover& mover_a,
     Mover& mover_b,
-    const AABB2& box_a,
-    const AABB2& box_b
+    const ColliderShape& shape_a,
+    const ColliderShape& shape_b
 ) noexcept
 {
-    OverlapHit overlap = computeOverlap(box_a, box_b);
+    OverlapHit overlap = computeOverlap(shape_a, shape_b);
     if (!overlap.hit)
         return false;
 
@@ -216,8 +221,8 @@ void
 resolveDynamicSweep(
     Mover& mover_a,
     Mover& mover_b,
-    const AABB2& box_a,
-    const AABB2& box_b,
+    const ColliderShape& shape_a,
+    const ColliderShape& shape_b,
     float dt
 ) noexcept
 {
@@ -225,7 +230,7 @@ resolveDynamicSweep(
         mover_a.velocity->x - mover_b.velocity->x,
         mover_a.velocity->y - mover_b.velocity->y
     );
-    SweepHit sweep_hit = sweepAABB(box_a, relative_velocity * dt, box_b);
+    SweepHit sweep_hit = sweepShape(shape_a, relative_velocity * dt, shape_b);
     if (!sweep_hit.hit || relative_velocity.dot(sweep_hit.normal) >= 0.0f)
         return;
 
@@ -285,24 +290,26 @@ resolveDynamicSweep(
 void
 resolveAgainstStatic(
     Mover& mover,
-    const std::vector<AABB2>& static_rects,
+    const std::vector<ColliderShape>& static_shapes,
     float dt
 ) noexcept
 {
-    pushOutOverlappingStatic(mover, static_rects);
-    sweepAlongMovement(mover, static_rects, dt);
+    pushOutOverlappingStatic(mover, static_shapes);
+    sweepAlongMovement(mover, static_shapes, dt);
 }
 
 void
 resolveDynamicPair(Mover& mover_a, Mover& mover_b, float dt) noexcept
 {
-    AABB2 box_a = makeWorldAABB(*mover_a.transform, *mover_a.collider);
-    AABB2 box_b = makeWorldAABB(*mover_b.transform, *mover_b.collider);
+    ColliderShape shape_a =
+        makeWorldShape(*mover_a.transform, mover_a.collider);
+    ColliderShape shape_b =
+        makeWorldShape(*mover_b.transform, mover_b.collider);
 
-    if (resolveDynamicOverlap(mover_a, mover_b, box_a, box_b))
+    if (resolveDynamicOverlap(mover_a, mover_b, shape_a, shape_b))
         return;
 
-    resolveDynamicSweep(mover_a, mover_b, box_a, box_b, dt);
+    resolveDynamicSweep(mover_a, mover_b, shape_a, shape_b, dt);
 }
 
 } // namespace lili::detail

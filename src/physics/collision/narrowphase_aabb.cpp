@@ -8,7 +8,6 @@
 #include <cstdint>
 #include <limits>
 #include <utility>
-#include <vector>
 
 namespace lili::detail {
 
@@ -61,46 +60,39 @@ computeOverlap(const AABB2& box_a, const AABB2& box_b) noexcept
 }
 
 uint8_t
-detectTouchingStaticSides(
-    const AABB2& mover_box,
-    const std::vector<AABB2>& static_rects
-) noexcept
+detectTouchingSides(const AABB2& mover_box, const AABB2& wall) noexcept
 {
     constexpr float touch_epsilon = 1e-3f;
     uint8_t blocked = BlockedSide::NONE;
 
-    for (const AABB2& wall : static_rects) {
-        bool overlaps_y = mover_box.min.y < wall.max.y - touch_epsilon &&
-                          mover_box.max.y > wall.min.y + touch_epsilon;
-        if (overlaps_y) {
-            if (std::abs(mover_box.max.x - wall.min.x) <= touch_epsilon)
-                blocked |= BlockedSide::RIGHT;
-            if (std::abs(mover_box.min.x - wall.max.x) <= touch_epsilon)
-                blocked |= BlockedSide::LEFT;
-        }
+    bool overlaps_y = mover_box.min.y < wall.max.y - touch_epsilon &&
+                      mover_box.max.y > wall.min.y + touch_epsilon;
+    if (overlaps_y) {
+        if (std::abs(mover_box.max.x - wall.min.x) <= touch_epsilon)
+            blocked |= BlockedSide::RIGHT;
+        if (std::abs(mover_box.min.x - wall.max.x) <= touch_epsilon)
+            blocked |= BlockedSide::LEFT;
+    }
 
-        bool overlaps_x = mover_box.min.x < wall.max.x - touch_epsilon &&
-                          mover_box.max.x > wall.min.x + touch_epsilon;
-        if (overlaps_x) {
-            if (std::abs(mover_box.max.y - wall.min.y) <= touch_epsilon)
-                blocked |= BlockedSide::BOTTOM;
-            if (std::abs(mover_box.min.y - wall.max.y) <= touch_epsilon)
-                blocked |= BlockedSide::TOP;
-        }
+    bool overlaps_x = mover_box.min.x < wall.max.x - touch_epsilon &&
+                      mover_box.max.x > wall.min.x + touch_epsilon;
+    if (overlaps_x) {
+        if (std::abs(mover_box.max.y - wall.min.y) <= touch_epsilon)
+            blocked |= BlockedSide::BOTTOM;
+        if (std::abs(mover_box.min.y - wall.max.y) <= touch_epsilon)
+            blocked |= BlockedSide::TOP;
     }
 
     return blocked;
 }
 
 SweepHit
-sweepAABB(
-    const AABB2& moving_box,
-    Vec2 movement_delta,
-    const AABB2& target_box
-) noexcept
+sweepAABB(const AABB2& moving_box, Vec2 delta, const AABB2& target_box) noexcept
 {
-    if (movement_delta.x == 0.0f && movement_delta.y == 0.0f)
-        return {};
+    SweepHit res{};
+
+    if (delta.dot(delta) == 0.0f)
+        return res;
 
     Vec2 center = (moving_box.min + moving_box.max) * 0.5f;
     Vec2 half_size = (moving_box.max - moving_box.min) * 0.5f;
@@ -114,35 +106,26 @@ sweepAABB(
     float exit_y = inf;
 
     bool sweep_x_res = sweepAxis(
-        center.x,
-        movement_delta.x,
-        expanded_min.x,
-        expanded_max.x,
-        enter_x,
-        exit_x
+        center.x, delta.x, expanded_min.x, expanded_max.x, enter_x, exit_x
     );
     bool sweep_y_res = sweepAxis(
-        center.y,
-        movement_delta.y,
-        expanded_min.y,
-        expanded_max.y,
-        enter_y,
-        exit_y
+        center.y, delta.y, expanded_min.y, expanded_max.y, enter_y, exit_y
     );
     if (!sweep_x_res || !sweep_y_res)
-        return {};
+        return res;
 
     float entry_time = std::max(enter_x, enter_y);
     float exit_time = std::min(exit_x, exit_y);
     bool entry_time_is_oob = entry_time < 0.0f || entry_time >= 1.0f;
     if (entry_time >= exit_time || exit_time <= 0.0f || entry_time_is_oob)
-        return {};
+        return res;
 
-    Vec2 hit_normal =
-        (enter_x > enter_y)
-            ? Vec2((movement_delta.x > 0.0f) ? -1.0f : 1.0f, 0.0f)
-            : Vec2(0.0f, (movement_delta.y > 0.0f) ? -1.0f : 1.0f);
-    return { true, entry_time, hit_normal };
+    res.normal = (enter_x > enter_y)
+                     ? Vec2((delta.x > 0.0f) ? -1.0f : 1.0f, 0.0f)
+                     : Vec2(0.0f, (delta.y > 0.0f) ? -1.0f : 1.0f);
+    res.hit_fraction = entry_time;
+    res.hit = true;
+    return res;
 }
 
 } // namespace lili::detail

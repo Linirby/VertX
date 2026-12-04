@@ -1,14 +1,21 @@
 #pragma once
 
+#include "lili2d/components/circle_collider.hpp"
 #include "lili2d/components/dynamic_body.hpp"
 #include "lili2d/components/rect_collider.hpp"
 #include "lili2d/components/transform.hpp"
 #include "lili2d/components/velocity.hpp"
 #include "lili2d/geometry/vec2.hpp"
 #include "lili2d/physics/aabb_collider.hpp"
+#include "lili2d/physics/circle_collider.hpp"
+
 #include <cstdint>
+#include <variant>
 
 namespace lili::detail {
+
+using ColliderShape = std::variant<AABB2, CircleCollider>;
+using ColliderRef = std::variant<const cRectCollider*, const cCircleCollider*>;
 
 enum BlockedSide : uint8_t
 {
@@ -37,7 +44,7 @@ struct Mover
 {
     cTransform* transform;
     cVelocity* velocity;
-    const cRectCollider* collider;
+    ColliderRef collider;
     cDynamicBody* body;
     uint8_t blocked_sides = BlockedSide::NONE;
 };
@@ -52,6 +59,18 @@ isBlockedInDirection(uint8_t blocked_sides, Vec2 direction) noexcept;
 makeWorldAABB(
     const cTransform& transform,
     const cRectCollider& collider
+) noexcept;
+
+[[nodiscard]] CircleCollider
+makeWorldCircle(
+    const cTransform& transform,
+    const cCircleCollider& collider
+) noexcept;
+
+[[nodiscard]] ColliderShape
+makeWorldShape(
+    const cTransform& transform,
+    const ColliderRef& collider
 ) noexcept;
 
 } // namespace lili::detail

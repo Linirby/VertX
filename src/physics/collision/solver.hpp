@@ -1,6 +1,5 @@
 #pragma once
 
-#include "lili2d/physics/aabb_collider.hpp"
 #include "physics/collision/types.hpp"
 
 #include <vector>
@@ -10,7 +9,7 @@ namespace lili::detail {
 void
 resolveAgainstStatic(
     Mover& mover,
-    const std::vector<AABB2>& static_rects,
+    const std::vector<ColliderShape>& static_shapes,
     float dt
 ) noexcept;
 

@@ -1,5 +1,6 @@
 #include "app.hpp"
 
+#include <lili2d/components/circle_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
 #include <lili2d/components/rect_collider.hpp>
 #include <lili2d/components/transform.hpp>
@@ -12,6 +13,7 @@
 #include <lili2d/core/mouse.hpp>
 #include <lili2d/ecs/ecs_registry.hpp>
 #include <lili2d/ecs/entity.hpp>
+#include <lili2d/entities/circle.hpp>
 #include <lili2d/entities/rect.hpp>
 #include <lili2d/entities/text.hpp>
 #include <lili2d/geometry/vec2.hpp>
@@ -34,21 +36,19 @@ Game::onInit()
     actions.add("move_down", { lili::Key::DOWN, lili::Key::S });
 
     auto& ecs_reg = getECSRegistry();
-    test_entity = lili::createRect(
+    test_entity = lili::createCircle(
         ecs_reg,
         {
             .transform = { .pos = lili::Vec2(-50.0f, 0.0f), },
-            .render2d = {
-                .size = lili::Vec2(50, 50),
-                .use_interpolation = true,
-            },
+            .render2d = { .use_interpolation = true, },
+            .circle = { .radius = 25.0f, },
         }
     );
     ecs_reg.addComponents(
         test_entity,
         lili::cVelocity{},
         lili::cDynamicBody{ .damping = DAMPING },
-        lili::cRectCollider{ .size = lili::Vec2(50.0f, 50.0f) }
+        lili::cCircleCollider{ .radius = 25.0f }
     );
 
     lili::Vec2 win_size = getWindow()->getSize();
