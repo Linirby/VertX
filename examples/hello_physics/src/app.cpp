@@ -18,7 +18,6 @@
 #include <lili2d/entities/text.hpp>
 #include <lili2d/geometry/vec2.hpp>
 #include <lili2d/geometry/vec4.hpp>
-#include <lili2d/physics/aabb_collider.hpp>
 #include <lili2d/render/gpu/pass_types.hpp>
 
 void

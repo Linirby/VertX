@@ -1,3 +1,5 @@
+#include "lili2d/geometry/circle_shape.hpp"
+#include "lili2d/geometry/rect_shape.hpp"
 #include "lili2d/geometry/vec2.hpp"
 #include "physics/collision/narrowphase.hpp"
 #include "physics/collision/types.hpp"
@@ -8,8 +10,8 @@ namespace lili::detail {
 
 OverlapHit
 computeOverlap(
-    const CircleCollider& circle_a,
-    const CircleCollider& circle_b
+    const CircleShape& circle_a,
+    const CircleShape& circle_b
 ) noexcept
 {
     OverlapHit res{};
@@ -32,7 +34,7 @@ computeOverlap(
 }
 
 OverlapHit
-computeOverlap(const CircleCollider& circle, const AABB2& box) noexcept
+computeOverlap(const CircleShape& circle, const RectShape& box) noexcept
 {
     OverlapHit res{};
 
@@ -80,9 +82,9 @@ computeOverlap(const CircleCollider& circle, const AABB2& box) noexcept
 
 SweepHit
 sweepCircle(
-    const CircleCollider& moving_circle,
+    const CircleShape& moving_circle,
     Vec2 delta,
-    const CircleCollider& target_circle
+    const CircleShape& target_circle
 ) noexcept
 {
     SweepHit res{};
@@ -120,25 +122,26 @@ sweepCircle(
 
 SweepHit
 sweepCircle(
-    const CircleCollider& moving_circle,
+    const CircleShape& moving_circle,
     Vec2 delta,
-    const AABB2& target_box
+    const RectShape& target_box
 ) noexcept
 {
     if (delta.dot(delta) == 0.0f)
         return {};
 
     float r = moving_circle.radius;
-    AABB2 point_box(moving_circle.center, Vec2(0.0f, 0.0f));
+    RectShape point_box = getRectShape(moving_circle.center, Vec2(0.0f, 0.0f));
 
-    AABB2 outer_box;
-    outer_box.min = target_box.min - Vec2(r, r);
-    outer_box.max = target_box.max + Vec2(r, r);
-    if (!outer_box.contains(moving_circle.center) &&
-        !sweepAABB(point_box, delta, outer_box).hit)
+    RectShape outer_box{
+        target_box.min - Vec2(r, r),
+        target_box.max + Vec2(r, r),
+    };
+    if (!contains(outer_box, moving_circle.center) &&
+        !sweepRect(point_box, delta, outer_box).hit)
         return {};
 
-    if (moving_circle.overlaps(target_box))
+    if (overlaps(moving_circle, target_box))
         return {};
 
     SweepHit earliest{};
@@ -147,17 +150,19 @@ sweepCircle(
             earliest = candidate;
     };
 
-    AABB2 horiz_box;
-    horiz_box.min = { target_box.min.x - r, target_box.min.y };
-    horiz_box.max = { target_box.max.x + r, target_box.max.y };
-    consider(sweepAABB(point_box, delta, horiz_box));
+    RectShape horiz_box{
+        { target_box.min.x - r, target_box.min.y },
+        { target_box.max.x + r, target_box.max.y },
+    };
+    consider(sweepRect(point_box, delta, horiz_box));
 
-    AABB2 vert_box;
-    vert_box.min = { target_box.min.x, target_box.min.y - r };
-    vert_box.max = { target_box.max.x, target_box.max.y + r };
-    consider(sweepAABB(point_box, delta, vert_box));
+    RectShape vert_box{
+        { target_box.min.x, target_box.min.y - r },
+        { target_box.max.x, target_box.max.y + r },
+    };
+    consider(sweepRect(point_box, delta, vert_box));
 
-    CircleCollider moving_point(moving_circle.center, 0.0f);
+    CircleShape moving_point{ moving_circle.center, 0.0f };
     const Vec2 corners[4] = {
         { target_box.min.x, target_box.min.y },
         { target_box.max.x, target_box.min.y },
@@ -165,7 +170,7 @@ sweepCircle(
         { target_box.max.x, target_box.max.y },
     };
     for (Vec2 corner : corners)
-        consider(sweepCircle(moving_point, delta, CircleCollider(corner, r)));
+        consider(sweepCircle(moving_point, delta, CircleShape{ corner, r }));
 
     return earliest;
 }

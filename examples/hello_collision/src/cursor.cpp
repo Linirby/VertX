@@ -4,7 +4,7 @@
 #include <lili2d/components/line.hpp>
 #include <lili2d/components/rect.hpp>
 #include <lili2d/core/action_map.hpp>
-#include <lili2d/physics/circle_collider.hpp>
+#include <lili2d/geometry/circle_shape.hpp>
 
 using namespace lili;
 
@@ -30,11 +30,12 @@ CursorSystem::update(
     mouse.update();
     Vec2 mouse_pos = mouse.getPos();
 
-    AABB2 target_aabb{};
+    RectShape target_bounds{};
     if (registry.isValid(target_rect)) {
         const auto& trans = registry.getComponent<cTransform>(target_rect);
         const auto& render2d = registry.getComponent<cRender2D>(target_rect);
-        target_aabb = AABB2(trans.pos - render2d.size * 0.5f, render2d.size);
+        target_bounds =
+            getRectShape(trans.pos - render2d.size * 0.5f, render2d.size);
     }
 
     if (active_shape != ShapeMode::LINE && registry.isValid(debug_box)) {
@@ -45,7 +46,7 @@ CursorSystem::update(
     (void)registry.getPool<cLine>();
     (void)registry.getPool<cRect>();
 
-    CursorSystem sys(active_shape, mouse_pos, target_aabb, debug_box);
+    CursorSystem sys(active_shape, mouse_pos, target_bounds, debug_box);
     sys.run(registry, dt, thread_pool);
 }
 
@@ -73,16 +74,17 @@ CursorSystem::updateEntity(
     switch (cursor.mode) {
         case ShapeMode::RECT: {
             trans.pos = mouse_pos;
-            AABB2 aabb(trans.pos - render2d.size * 0.5f, render2d.size);
-            hit = aabb.intersect(target_aabb);
+            RectShape rect =
+                getRectShape(trans.pos - render2d.size * 0.5f, render2d.size);
+            hit = intersect(rect, target_rect);
             break;
         }
         case ShapeMode::CIRCLE: {
             trans.pos = mouse_pos;
             if (registry.hasComponent<cCircle>(entity)) {
                 const auto& circle = registry.getComponent<cCircle>(entity);
-                CircleCollider collider(trans.pos, circle.radius);
-                hit = collider.intersect(target_aabb);
+                CircleShape circle_shape{ trans.pos, circle.radius };
+                hit = intersect(circle_shape, target_rect);
             }
             break;
         }
@@ -93,8 +95,8 @@ CursorSystem::updateEntity(
                 line.dxy = mouse_pos;
 
                 LineShape shape(trans.pos, trans.pos + line.dxy);
-                AABB2 line_box(shape);
-                hit = line_box.intersect(target_aabb);
+                RectShape line_box = getRectShape(shape);
+                hit = intersect(line_box, target_rect);
 
                 if (registry.isValid(line_debug_box)) {
                     auto& box_trans =

@@ -1,8 +1,8 @@
 #pragma once
 
+#include "lili2d/geometry/circle_shape.hpp"
+#include "lili2d/geometry/rect_shape.hpp"
 #include "lili2d/geometry/vec2.hpp"
-#include "lili2d/physics/aabb_collider.hpp"
-#include "lili2d/physics/circle_collider.hpp"
 #include "physics/collision/types.hpp"
 
 #include <algorithm>
@@ -13,19 +13,19 @@
 namespace lili::detail {
 
 // =============================================================================
-// AABB
+// Rect
 
 [[nodiscard]] OverlapHit
-computeOverlap(const AABB2& box_a, const AABB2& box_b) noexcept;
+computeOverlap(const RectShape& box_a, const RectShape& box_b) noexcept;
 
 [[nodiscard]] uint8_t
-detectTouchingSides(const AABB2& mover_box, const AABB2& wall) noexcept;
+detectTouchingSides(const RectShape& mover_box, const RectShape& wall) noexcept;
 
 [[nodiscard]] SweepHit
-sweepAABB(
-    const AABB2& moving_box,
+sweepRect(
+    const RectShape& moving_box,
     Vec2 delta,
-    const AABB2& target_box
+    const RectShape& target_box
 ) noexcept;
 
 // =============================================================================
@@ -33,15 +33,15 @@ sweepAABB(
 
 [[nodiscard]] OverlapHit
 computeOverlap(
-    const CircleCollider& circle_a,
-    const CircleCollider& circle_b
+    const CircleShape& circle_a,
+    const CircleShape& circle_b
 ) noexcept;
 
 [[nodiscard]] OverlapHit
-computeOverlap(const CircleCollider& circle, const AABB2& box) noexcept;
+computeOverlap(const CircleShape& circle, const RectShape& box) noexcept;
 
 [[nodiscard]] inline OverlapHit
-computeOverlap(const AABB2& box, const CircleCollider& circle) noexcept
+computeOverlap(const RectShape& box, const CircleShape& circle) noexcept
 {
     OverlapHit res = computeOverlap(circle, box);
     res.normal = -res.normal;
@@ -50,23 +50,23 @@ computeOverlap(const AABB2& box, const CircleCollider& circle) noexcept
 
 [[nodiscard]] SweepHit
 sweepCircle(
-    const CircleCollider& moving_circle,
+    const CircleShape& moving_circle,
     Vec2 delta,
-    const CircleCollider& target_circle
+    const CircleShape& target_circle
 ) noexcept;
 
 [[nodiscard]] SweepHit
 sweepCircle(
-    const CircleCollider& moving_circle,
+    const CircleShape& moving_circle,
     Vec2 delta,
-    const AABB2& target_box
+    const RectShape& target_box
 ) noexcept;
 
 [[nodiscard]] inline SweepHit
-sweepAABB(
-    const AABB2& moving_box,
+sweepRect(
+    const RectShape& moving_box,
     Vec2 delta,
-    const CircleCollider& target_circle
+    const CircleShape& target_circle
 ) noexcept
 {
     SweepHit res = sweepCircle(target_circle, -delta, moving_box);
@@ -76,8 +76,8 @@ sweepAABB(
 
 [[nodiscard]] inline uint8_t
 detectTouchingSides(
-    const CircleCollider& mover_circle,
-    const CircleCollider& static_circle
+    const CircleShape& mover_circle,
+    const CircleShape& static_circle
 ) noexcept
 {
     constexpr float touch_epsilon = 1e-3f;
@@ -91,8 +91,8 @@ detectTouchingSides(
 
 [[nodiscard]] inline uint8_t
 detectTouchingSides(
-    const CircleCollider& mover_circle,
-    const AABB2& wall
+    const CircleShape& mover_circle,
+    const RectShape& wall
 ) noexcept
 {
     constexpr float touch_epsilon = 1e-3f;
@@ -110,8 +110,8 @@ detectTouchingSides(
 
 [[nodiscard]] inline uint8_t
 detectTouchingSides(
-    const AABB2& mover_box,
-    const CircleCollider& static_circle
+    const RectShape& mover_box,
+    const CircleShape& static_circle
 ) noexcept
 {
     constexpr float touch_epsilon = 1e-3f;
@@ -155,8 +155,8 @@ sweepShape(
     return std::visit(
         [delta](const auto& moving, const auto& target) -> SweepHit {
             using MovingT = std::decay_t<decltype(moving)>;
-            if constexpr (std::is_same_v<MovingT, AABB2>)
-                return sweepAABB(moving, delta, target);
+            if constexpr (std::is_same_v<MovingT, RectShape>)
+                return sweepRect(moving, delta, target);
             else
                 return sweepCircle(moving, delta, target);
         },

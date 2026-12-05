@@ -1,6 +1,6 @@
 #include "physics/collision/narrowphase.hpp"
 
-#include "lili2d/physics/aabb_collider.hpp"
+#include "lili2d/geometry/rect_shape.hpp"
 #include "physics/collision/types.hpp"
 
 #include <algorithm>
@@ -36,10 +36,10 @@ sweepAxis(
 } // namespace
 
 OverlapHit
-computeOverlap(const AABB2& box_a, const AABB2& box_b) noexcept
+computeOverlap(const RectShape& box_a, const RectShape& box_b) noexcept
 {
     OverlapHit res{};
-    if (!box_a.overlaps(box_b))
+    if (!overlaps(box_a, box_b))
         return res;
 
     float overlap_x =
@@ -60,7 +60,7 @@ computeOverlap(const AABB2& box_a, const AABB2& box_b) noexcept
 }
 
 uint8_t
-detectTouchingSides(const AABB2& mover_box, const AABB2& wall) noexcept
+detectTouchingSides(const RectShape& mover_box, const RectShape& wall) noexcept
 {
     constexpr float touch_epsilon = 1e-3f;
     uint8_t blocked = BlockedSide::NONE;
@@ -87,7 +87,11 @@ detectTouchingSides(const AABB2& mover_box, const AABB2& wall) noexcept
 }
 
 SweepHit
-sweepAABB(const AABB2& moving_box, Vec2 delta, const AABB2& target_box) noexcept
+sweepRect(
+    const RectShape& moving_box,
+    Vec2 delta,
+    const RectShape& target_box
+) noexcept
 {
     SweepHit res{};
 

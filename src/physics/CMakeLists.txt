@@ -17,4 +17,4 @@ target_include_directories(lili_physics
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>
 )
 
-target_link_libraries(lili_physics PUBLIC lili_core lili_ecs)
+target_link_libraries(lili_physics PUBLIC lili_core lili_ecs lili_geometry)

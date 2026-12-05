@@ -5,16 +5,16 @@
 #include "lili2d/components/rect_collider.hpp"
 #include "lili2d/components/transform.hpp"
 #include "lili2d/components/velocity.hpp"
+#include "lili2d/geometry/circle_shape.hpp"
+#include "lili2d/geometry/rect_shape.hpp"
 #include "lili2d/geometry/vec2.hpp"
-#include "lili2d/physics/aabb_collider.hpp"
-#include "lili2d/physics/circle_collider.hpp"
 
 #include <cstdint>
 #include <variant>
 
 namespace lili::detail {
 
-using ColliderShape = std::variant<AABB2, CircleCollider>;
+using ColliderShape = std::variant<RectShape, CircleShape>;
 using ColliderRef = std::variant<const cRectCollider*, const cCircleCollider*>;
 
 enum BlockedSide : uint8_t
@@ -55,13 +55,13 @@ sideInDirection(Vec2 direction) noexcept;
 [[nodiscard]] bool
 isBlockedInDirection(uint8_t blocked_sides, Vec2 direction) noexcept;
 
-[[nodiscard]] AABB2
-makeWorldAABB(
+[[nodiscard]] RectShape
+makeWorldRect(
     const cTransform& transform,
     const cRectCollider& collider
 ) noexcept;
 
-[[nodiscard]] CircleCollider
+[[nodiscard]] CircleShape
 makeWorldCircle(
     const cTransform& transform,
     const cCircleCollider& collider

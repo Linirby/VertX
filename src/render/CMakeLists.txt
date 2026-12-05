@@ -32,6 +32,7 @@ target_include_directories(lili_render
 
 target_link_libraries(lili_render PUBLIC
     lili_core
+    lili_geometry
     SDL3::SDL3
     SDL3_image::SDL3_image
     SDL3_shadercross::SDL3_shadercross

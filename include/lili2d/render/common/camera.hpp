@@ -1,9 +1,9 @@
 #pragma once
 
 #include "lili2d/geometry/mat3x3.hpp"
+#include "lili2d/geometry/rect_shape.hpp"
 #include "lili2d/geometry/utils.hpp"
 #include "lili2d/geometry/vec2.hpp"
-#include "lili2d/physics/aabb_collider.hpp"
 
 namespace lili {
 
@@ -87,8 +87,8 @@ public:
     /// @brief Gets the visible world-space bounds of the camera.
     /// @param width The viewport width.
     /// @param height The viewport height.
-    /// @return The visible world-space bounds as an AABB2.
-    [[nodiscard]] AABB2
+    /// @return The visible world-space bounds as a RectShape.
+    [[nodiscard]] RectShape
     getViewportBounds(float width, float height) const noexcept;
 
 private:

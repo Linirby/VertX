@@ -4,8 +4,6 @@
 /// @brief Aggregates the physics components of the Lili2D engine, including
 /// collision detection and raycasting.
 
-#include "lili2d/physics/aabb_collider.hpp"       // IWYU pragma: export
-#include "lili2d/physics/circle_collider.hpp"     // IWYU pragma: export
 #include "lili2d/physics/collision_system.hpp"    // IWYU pragma: export
 #include "lili2d/physics/dynamic_body_system.hpp" // IWYU pragma: export
 #include "lili2d/physics/movement_system.hpp"     // IWYU pragma: export

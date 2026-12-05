@@ -1,6 +1,7 @@
 add_subdirectory(core)
 add_subdirectory(ecs)
 add_subdirectory(entities)
+add_subdirectory(geometry)
 add_subdirectory(physics)
 add_subdirectory(render)
 add_subdirectory(world)
@@ -14,6 +15,7 @@ target_link_libraries(Lili2D
         lili_core
         lili_ecs
         lili_entities
+        lili_geometry
         lili_physics
         lili_render
         lili_world

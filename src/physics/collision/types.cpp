@@ -32,8 +32,8 @@ isBlockedInDirection(uint8_t blocked_sides, Vec2 direction) noexcept
            (blocked_sides & required) == required;
 }
 
-AABB2
-makeWorldAABB(
+RectShape
+makeWorldRect(
     const cTransform& transform,
     const cRectCollider& collider
 ) noexcept
@@ -44,10 +44,10 @@ makeWorldAABB(
     Vec2 world_size = apply_scale(collider.size, transform.scale);
     Vec2 world_offset = apply_scale(collider.offset, transform.scale);
     Vec2 top_left = (transform.pos + world_offset) - world_size * 0.5f;
-    return AABB2(top_left, world_size);
+    return getRectShape(top_left, world_size);
 }
 
-CircleCollider
+CircleShape
 makeWorldCircle(
     const cTransform& transform,
     const cCircleCollider& collider
@@ -57,7 +57,7 @@ makeWorldCircle(
     float scale_y = std::abs(transform.scale.y);
     Vec2 world_offset(collider.offset.x * scale_x, collider.offset.y * scale_y);
     float world_radius = collider.radius * std::max(scale_x, scale_y);
-    return CircleCollider(transform.pos + world_offset, world_radius);
+    return CircleShape{ transform.pos + world_offset, world_radius };
 }
 
 ColliderShape
@@ -70,7 +70,7 @@ makeWorldShape(
         [&](const auto* col) -> ColliderShape {
             using T = std::decay_t<decltype(*col)>;
             if constexpr (std::is_same_v<T, cRectCollider>)
-                return makeWorldAABB(transform, *col);
+                return makeWorldRect(transform, *col);
             else
                 return makeWorldCircle(transform, *col);
         },

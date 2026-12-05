@@ -2,11 +2,11 @@
 
 #include <algorithm>
 
-#include "lili2d/physics/aabb_collider.hpp"
+#include "lili2d/geometry/rect_shape.hpp"
 
 namespace lili {
 
-AABB2
+RectShape
 Camera::getViewportBounds(float width, float height) const noexcept
 {
     Mat3 view = getViewMatrix(width, height);
@@ -22,7 +22,7 @@ Camera::getViewportBounds(float width, float height) const noexcept
     float min_y = std::min({ p0.y, p1.y, p2.y, p3.y });
     float max_y = std::max({ p0.y, p1.y, p2.y, p3.y });
 
-    return AABB2(Vec2(min_x, min_y), Vec2(max_x - min_x, max_y - min_y));
+    return RectShape{ Vec2(min_x, min_y), Vec2(max_x, max_y) };
 }
 
 } // namespace lili

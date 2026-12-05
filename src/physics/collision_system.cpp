@@ -35,7 +35,7 @@ collectStaticShapes(ECSRegistry& registry)
             const cRectCollider& collider) {
             if (collider.physical && !registry.hasComponent<cVelocity>(entity))
                 static_shapes.emplace_back(
-                    detail::makeWorldAABB(transform, collider)
+                    detail::makeWorldRect(transform, collider)
                 );
         }
     );
