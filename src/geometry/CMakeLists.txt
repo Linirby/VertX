@@ -1,5 +1,6 @@
 add_library(lili_geometry OBJECT
     circle_shape.cpp
+    line_shape.cpp
     rect_shape.cpp
 )
 add_library(lili::geometry ALIAS lili_geometry)

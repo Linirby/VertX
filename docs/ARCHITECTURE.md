@@ -243,19 +243,21 @@ Lili2D provides lightweight spatial primitive colliders for 2D gameplay physics,
 
 ### Collision Primitives & Math
 
-- **`AABB2` / `AABB3`**: Axis-Aligned Bounding Boxes with `min` and `max` vectors for broad-phase bounding hierarchies and hitboxes.
-- **`CircleCollider`**: Precise circle-to-circle, circle-to-box, and circle-to-line segment collision solver.
+- **`RectShape`** (`include/lili2d/geometry/rect_shape.hpp`): POD axis-aligned 2D bounding rectangle (`min`, `max`) with free-function helpers (`getRectShape`, `intersect`, `overlaps`, `contains`).
+- **`CircleShape`** (`include/lili2d/geometry/circle_shape.hpp`): POD 2D circle (`center`, `radius`) with free-function helpers (`getCircleShape`, `intersect`, `overlaps`, `contains`).
+- **`LineShape`** (`include/lili2d/geometry/line_shape.hpp`): POD 2D line segment (`start`, `end`) with free-function helpers (`intersect`, `overlaps`, `contains`).
 
 ```cpp
-// Circle-to-AABB clamp narrow-phase intersection
-Vec2 closest = { std::clamp(circle.center.x, aabb.min.x, aabb.max.x),
-                 std::clamp(circle.center.y, aabb.min.y, aabb.max.y) };
-bool hit = (circle.center - closest).lengthSquared() <= (circle.radius * circle.radius);
+// Circle-to-Rect clamp narrow-phase intersection
+Vec2 closest = { std::clamp(circle.center.x, rect.min.x, rect.max.x),
+                 std::clamp(circle.center.y, rect.min.y, rect.max.y) };
+Vec2 diff = circle.center - closest;
+bool hit = diff.dot(diff) <= (circle.radius * circle.radius);
 ```
 
 ### Debug & Primitive Visualization via ECS
 
-Colliders expose a `.getShape()` method returning geometric primitives (`RectShape`, `CircleShape`), which can be visualized or synchronized with ECS primitive entities (`cRect`, `cCircle`, `cLine`) created via `createRect`, `createCircle`, and `createLine`.
+World-space geometry shapes (`RectShape`, `CircleShape`, `LineShape`) remain decoupled from ECS collider components (`cRectCollider`, `cCircleCollider`) and renderable ECS primitive entities (`cRect`, `cCircle`, `cLine`) created via `createRect`, `createCircle`, and `createLine`.
 
 ---
 
@@ -363,18 +365,18 @@ Lili2D adheres to modern C++20 practices across all engine subsystems, focusing 
 
 ### Guidelines Overview
 
-- **Pass-by-Value (<= 16B PODs)**: Small types (`Vec2`, `Vec3`, `Vec4`, `Point2/3`, `RectShape`, `CircleShape`, `Entity`) are passed by value to avoid pointer indirection and keep values in CPU registers.
-- **Targeted Header Inlining**: Hot per-frame math functions, geometry utilities, and fast property accessors are inlined in headers. Heavy subsystems remain separated in `.cpp` files to keep compile times fast.
-- **`constexpr` Constructors**: Primitives (`VecN`, `PointN`, `RectShape`, `CircleShape`, `CircleCollider`) and `Clock` use `constexpr` constructors for compile-time validation and static constant baking.
+- **Pass-by-Value (<= 16B PODs)**: Small types (`Vec2`, `Vec3`, `Vec4`, `Point2/3`, `RectShape`, `CircleShape`, `LineShape`, `Entity`) are passed by value to avoid pointer indirection and keep values in CPU registers.
+- **Targeted Header Inlining**: Hot per-frame math functions, geometry utilities, and fast property accessors are inlined in headers. Shape query helpers (`rect_shape.cpp`, `circle_shape.cpp`, `line_shape.cpp`) and heavy subsystems remain separated in `.cpp` files to keep compile times fast.
+- **POD Geometry & `constexpr` Primitives**: Geometry shapes (`RectShape`, `CircleShape`, `LineShape`) are trivially copyable POD aggregates supporting aggregate initialization, while math primitives (`VecN`, `PointN`) and `Clock` use `constexpr` constructors for compile-time validation.
 - **`[[nodiscard]]` Safety Enforcement**: Input queries (`Keyboard::justPressed`), time stepping (`Clock::step()`), and math transforms use `[[nodiscard]]` to prevent ignored results.
 - **`noexcept` Move Semantics**: Resource holders (`GPUMesh`, `Shader`, `Texture`, `Window`, `Pipeline`) provide `noexcept` move operations, enabling efficient vector reallocations.
 
 ### Concrete Code Contracts
 
 ```cpp
-// 1. Compile-time validation of geometry & collision invariants
-constexpr CircleCollider collider{Vec2{0.0f, 0.0f}, 15.0f};
-static_assert(collider.contains(Vec2{5.0f, 5.0f}), "Collision math must be valid at compile-time!");
+// 1. Aggregate POD initialization for geometry primitives
+constexpr CircleShape circle{ Vec2{ 0.0f, 0.0f }, 15.0f };
+bool hit = contains(circle, Vec2{ 5.0f, 5.0f });
 
 // 2. Guaranteed noexcept move semantics on RAII GPU wrappers
 GPUMesh(GPUMesh&& other) noexcept = default;

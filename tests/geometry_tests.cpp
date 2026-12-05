@@ -248,6 +248,7 @@ TEST_CASE(
     static_assert(sizeof(Vec4) == 16);
     static_assert(sizeof(CircleShape) == 12);
     static_assert(sizeof(RectShape) == 16);
+    static_assert(sizeof(LineShape) == 16);
 
     // Verify trivial / nothrow move constructors
     static_assert(std::is_nothrow_move_constructible_v<Vec2>);
@@ -295,7 +296,7 @@ TEST_CASE("RectShape Queries and Factories", "[geometry][rect]")
         CHECK(from_circle.min == Vec2(2.0f, 2.0f));
         CHECK(from_circle.max == Vec2(8.0f, 8.0f));
 
-        LineShape line(Vec2(8.0f, 2.0f), Vec2(2.0f, 6.0f));
+        LineShape line{ Vec2(8.0f, 2.0f), Vec2(2.0f, 6.0f) };
         RectShape from_line = getRectShape(line);
         CHECK(from_line.min == Vec2(2.0f, 2.0f));
         CHECK(from_line.max == Vec2(8.0f, 6.0f));
@@ -354,13 +355,13 @@ TEST_CASE("RectShape Queries and Factories", "[geometry][rect]")
 
     SECTION("Rect vs Line Intersect, Overlaps, and Contains")
     {
-        LineShape line_thru(Vec2(-5.0f, 5.0f), Vec2(15.0f, 5.0f));
-        LineShape line_inside(Vec2(2.0f, 2.0f), Vec2(8.0f, 8.0f));
-        LineShape line_touching(Vec2(10.0f, -5.0f), Vec2(10.0f, 15.0f));
-        LineShape line_corner(Vec2(10.0f, 10.0f), Vec2(15.0f, 15.0f));
-        LineShape line_miss(Vec2(12.0f, 0.0f), Vec2(12.0f, 10.0f));
-        LineShape point_touching(Vec2(10.0f, 5.0f), Vec2(10.0f, 5.0f));
-        LineShape point_inside(Vec2(5.0f, 5.0f), Vec2(5.0f, 5.0f));
+        LineShape line_thru{ Vec2(-5.0f, 5.0f), Vec2(15.0f, 5.0f) };
+        LineShape line_inside{ Vec2(2.0f, 2.0f), Vec2(8.0f, 8.0f) };
+        LineShape line_touching{ Vec2(10.0f, -5.0f), Vec2(10.0f, 15.0f) };
+        LineShape line_corner{ Vec2(10.0f, 10.0f), Vec2(15.0f, 15.0f) };
+        LineShape line_miss{ Vec2(12.0f, 0.0f), Vec2(12.0f, 10.0f) };
+        LineShape point_touching{ Vec2(10.0f, 5.0f), Vec2(10.0f, 5.0f) };
+        LineShape point_inside{ Vec2(5.0f, 5.0f), Vec2(5.0f, 5.0f) };
 
         CHECK(intersect(box1, line_thru));
         CHECK(overlaps(box1, line_thru));
@@ -425,7 +426,7 @@ TEST_CASE("CircleShape Queries and Factories", "[geometry][circle]")
         CHECK(from_wide_rect.radius == 5.0f);
 
         CircleShape from_line =
-            getCircleShape(LineShape(Vec2(0.0f, 0.0f), Vec2(6.0f, 8.0f)));
+            getCircleShape(LineShape{ Vec2(0.0f, 0.0f), Vec2(6.0f, 8.0f) });
         CHECK(from_line.center == Vec2(3.0f, 4.0f));
         CHECK_THAT(from_line.radius, WithinAbs(5.0f, 0.0001f));
     }
@@ -508,12 +509,12 @@ TEST_CASE("CircleShape Queries and Factories", "[geometry][circle]")
 
     SECTION("Circle vs Line Intersect, Overlaps, and Contains")
     {
-        LineShape line_inside(Vec2(-3.0f, 0.0f), Vec2(3.0f, 4.0f));
-        LineShape line_thru(Vec2(-10.0f, 0.0f), Vec2(10.0f, 0.0f));
-        LineShape line_tangent(Vec2(-10.0f, 5.0f), Vec2(10.0f, 5.0f));
-        LineShape line_miss(Vec2(-10.0f, 6.0f), Vec2(10.0f, 6.0f));
-        LineShape point_tangent(Vec2(5.0f, 0.0f), Vec2(5.0f, 0.0f));
-        LineShape point_inside(Vec2(2.0f, 0.0f), Vec2(2.0f, 0.0f));
+        LineShape line_inside{ Vec2(-3.0f, 0.0f), Vec2(3.0f, 4.0f) };
+        LineShape line_thru{ Vec2(-10.0f, 0.0f), Vec2(10.0f, 0.0f) };
+        LineShape line_tangent{ Vec2(-10.0f, 5.0f), Vec2(10.0f, 5.0f) };
+        LineShape line_miss{ Vec2(-10.0f, 6.0f), Vec2(10.0f, 6.0f) };
+        LineShape point_tangent{ Vec2(5.0f, 0.0f), Vec2(5.0f, 0.0f) };
+        LineShape point_inside{ Vec2(2.0f, 0.0f), Vec2(2.0f, 0.0f) };
 
         CHECK(contains(c1, line_inside));
         CHECK(intersect(c1, line_inside));
@@ -538,5 +539,113 @@ TEST_CASE("CircleShape Queries and Factories", "[geometry][circle]")
         CHECK(contains(c1, point_inside));
         CHECK(intersect(c1, point_inside));
         CHECK(overlaps(c1, point_inside));
+    }
+}
+
+TEST_CASE("LineShape Queries", "[geometry][line]")
+{
+    LineShape base{ Vec2(0.0f, 0.0f), Vec2(10.0f, 0.0f) };
+
+    SECTION("Line vs Point Containment, Intersect, and Overlaps")
+    {
+        CHECK(contains(base, Vec2(5.0f, 0.0f)));
+        CHECK(intersect(base, Vec2(5.0f, 0.0f)));
+        CHECK(overlaps(base, Vec2(5.0f, 0.0f)));
+
+        // Endpoints: contained & intersecting, not strictly overlapping
+        CHECK(contains(base, Vec2(0.0f, 0.0f)));
+        CHECK(intersect(base, Vec2(0.0f, 0.0f)));
+        CHECK_FALSE(overlaps(base, Vec2(0.0f, 0.0f)));
+
+        CHECK(contains(base, Vec2(10.0f, 0.0f)));
+        CHECK(intersect(base, Vec2(10.0f, 0.0f)));
+        CHECK_FALSE(overlaps(base, Vec2(10.0f, 0.0f)));
+
+        // Outside segment
+        CHECK_FALSE(contains(base, Vec2(5.0f, 1.0f)));
+        CHECK_FALSE(intersect(base, Vec2(5.0f, 1.0f)));
+        CHECK_FALSE(overlaps(base, Vec2(5.0f, 1.0f)));
+
+        CHECK_FALSE(contains(base, Vec2(12.0f, 0.0f)));
+        CHECK_FALSE(intersect(base, Vec2(12.0f, 0.0f)));
+        CHECK_FALSE(overlaps(base, Vec2(12.0f, 0.0f)));
+
+        // Degenerate point segment
+        LineShape deg{ Vec2(3.0f, 4.0f), Vec2(3.0f, 4.0f) };
+        CHECK(contains(deg, Vec2(3.0f, 4.0f)));
+        CHECK(intersect(deg, Vec2(3.0f, 4.0f)));
+        CHECK_FALSE(overlaps(deg, Vec2(3.0f, 4.0f)));
+        CHECK_FALSE(contains(deg, Vec2(4.0f, 4.0f)));
+    }
+
+    SECTION("Line vs Line Intersect, Overlaps, and Contains")
+    {
+        // Proper crossing
+        LineShape crossing{ Vec2(5.0f, -5.0f), Vec2(5.0f, 5.0f) };
+        CHECK(intersect(base, crossing));
+        CHECK(overlaps(base, crossing));
+        CHECK_FALSE(contains(base, crossing));
+
+        // T-junction at interior point
+        LineShape t_junction{ Vec2(5.0f, 0.0f), Vec2(5.0f, 5.0f) };
+        CHECK(intersect(base, t_junction));
+        CHECK_FALSE(overlaps(base, t_junction));
+
+        // Shared endpoint corner
+        LineShape corner{ Vec2(10.0f, 0.0f), Vec2(10.0f, 5.0f) };
+        CHECK(intersect(base, corner));
+        CHECK_FALSE(overlaps(base, corner));
+
+        // Collinear sub-segment (contained)
+        LineShape sub{ Vec2(2.0f, 0.0f), Vec2(8.0f, 0.0f) };
+        CHECK(intersect(base, sub));
+        CHECK(overlaps(base, sub));
+        CHECK(contains(base, sub));
+        CHECK_FALSE(contains(sub, base));
+
+        // Collinear partial overlap
+        LineShape partial{ Vec2(5.0f, 0.0f), Vec2(15.0f, 0.0f) };
+        CHECK(intersect(base, partial));
+        CHECK(overlaps(base, partial));
+        CHECK_FALSE(contains(base, partial));
+
+        // Collinear touching at endpoint
+        LineShape col_touch{ Vec2(10.0f, 0.0f), Vec2(20.0f, 0.0f) };
+        CHECK(intersect(base, col_touch));
+        CHECK_FALSE(overlaps(base, col_touch));
+
+        // Collinear disjoint & parallel disjoint
+        LineShape col_miss{ Vec2(12.0f, 0.0f), Vec2(20.0f, 0.0f) };
+        LineShape parallel{ Vec2(0.0f, 3.0f), Vec2(10.0f, 3.0f) };
+        CHECK_FALSE(intersect(base, col_miss));
+        CHECK_FALSE(overlaps(base, col_miss));
+        CHECK_FALSE(intersect(base, parallel));
+        CHECK_FALSE(overlaps(base, parallel));
+    }
+
+    SECTION("Line vs Rect and Circle Symmetry")
+    {
+        RectShape box = getRectShape(Vec2(4.0f, -2.0f), Vec2(4.0f, 4.0f));
+        RectShape tangent_box =
+            getRectShape(Vec2(10.0f, -2.0f), Vec2(4.0f, 4.0f));
+        RectShape far_box = getRectShape(Vec2(20.0f, 20.0f), Vec2(2.0f, 2.0f));
+
+        CHECK(intersect(base, box));
+        CHECK(overlaps(base, box));
+        CHECK(intersect(base, tangent_box));
+        CHECK_FALSE(overlaps(base, tangent_box));
+        CHECK_FALSE(intersect(base, far_box));
+        CHECK_FALSE(overlaps(base, far_box));
+
+        CircleShape hit_circle{ Vec2(5.0f, 1.0f), 2.0f };
+        CircleShape tangent_circle{ Vec2(5.0f, 2.0f), 2.0f };
+        CircleShape far_circle{ Vec2(5.0f, 10.0f), 2.0f };
+
+        CHECK(intersect(base, hit_circle));
+        CHECK(overlaps(base, hit_circle));
+        CHECK(intersect(base, tangent_circle));
+        CHECK_FALSE(overlaps(base, tangent_circle));
+        CHECK_FALSE(intersect(base, far_circle));
+        CHECK_FALSE(overlaps(base, far_circle));
     }
 }

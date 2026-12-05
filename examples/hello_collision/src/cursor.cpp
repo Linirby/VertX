@@ -5,6 +5,7 @@
 #include <lili2d/components/rect.hpp>
 #include <lili2d/core/action_map.hpp>
 #include <lili2d/geometry/circle_shape.hpp>
+#include <lili2d/geometry/line_shape.hpp>
 
 using namespace lili;
 
@@ -94,7 +95,7 @@ CursorSystem::updateEntity(
                 auto& line = registry.getComponent<cLine>(entity);
                 line.dxy = mouse_pos;
 
-                LineShape shape(trans.pos, trans.pos + line.dxy);
+                LineShape shape{ trans.pos, trans.pos + line.dxy };
                 RectShape line_box = getRectShape(shape);
                 hit = intersect(line_box, target_rect);
 

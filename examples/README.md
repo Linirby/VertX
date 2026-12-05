@@ -2,7 +2,7 @@
 
 - **`hello_animation`**: Sprite sheet animation (`AtlasMap`, `AnimationComponent`).
 - **`hello_camera`**: Camera viewports, zoom, and render layers (`WORLD2D` vs `UI`).
-- **`hello_collision`**: Collision checks (`AABB2`, `CircleCollider`).
+- **`hello_collision`**: Collision checks (`RectShape`, `CircleShape`, `LineShape`).
 - **`hello_ecs`**: Entity Component System queries.
 - **`hello_layer`**: Render layer sorting and draw order.
 - **`hello_multithreading`**: Task scheduling via `ThreadPool`.

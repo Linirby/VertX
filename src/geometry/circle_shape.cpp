@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "lili2d/geometry/line_shape.hpp"
 #include "lili2d/geometry/rect_shape.hpp"
-#include "lili2d/geometry/shapes2d.hpp"
 
 namespace lili {
 

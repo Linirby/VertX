@@ -9,8 +9,6 @@
 
 #include "lili2d/core/sdl_deleters.hpp"
 #include "lili2d/core/window.hpp"
-#include "lili2d/geometry/shapes2d.hpp"
-#include "lili2d/geometry/vec4.hpp"
 #include "lili2d/render/common/camera.hpp"
 #include "lili2d/render/gpu/gpu_mesh.hpp"
 #include "lili2d/render/gpu/main_graphics_pipeline.hpp"

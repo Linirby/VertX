@@ -4,7 +4,7 @@
 #include <utility>
 
 #include "lili2d/geometry/circle_shape.hpp"
-#include "lili2d/geometry/shapes2d.hpp"
+#include "lili2d/geometry/line_shape.hpp"
 
 namespace lili {
 
