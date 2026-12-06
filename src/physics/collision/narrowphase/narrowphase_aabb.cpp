@@ -1,13 +1,4 @@
-#include "physics/collision/narrowphase.hpp"
-
-#include "lili2d/geometry/rect_shape.hpp"
-#include "physics/collision/types.hpp"
-
-#include <algorithm>
-#include <cmath>
-#include <cstdint>
-#include <limits>
-#include <utility>
+#include "physics/collision/narrowphase/narrowphase_aabb.hpp"
 
 namespace lili::detail {
 

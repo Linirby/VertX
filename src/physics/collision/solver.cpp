@@ -2,7 +2,7 @@
 
 #include "lili2d/components/dynamic_body.hpp"
 #include "lili2d/components/velocity.hpp"
-#include "physics/collision/narrowphase.hpp"
+#include "physics/collision/narrowphase/narrowphase_dispatch.hpp"
 #include "physics/collision/types.hpp"
 
 #include <algorithm>
@@ -39,9 +39,6 @@ recordContact(cDynamicBody* body, Vec2 normal) noexcept
     body->contacts.right |= normal.x < -contact_threshold;
 }
 
-// Computes each body's push share along push_normal (pushes A forward, B
-// backward). A body pinned against a wall gets 0 share (infinite mass) and
-// propagates its pinning to the other body.
 [[nodiscard]] std::optional<MassShares>
 computeMassShares(Mover& mover_a, Mover& mover_b, Vec2 push_normal) noexcept
 {
