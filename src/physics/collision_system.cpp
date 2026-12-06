@@ -6,7 +6,7 @@
 #include "lili2d/components/transform.hpp"
 #include "lili2d/components/velocity.hpp"
 #include "lili2d/ecs/ecs_view.hpp"
-#include "physics/collision/narrowphase.hpp"
+#include "physics/collision/narrowphase/narrowphase_dispatch.hpp"
 #include "physics/collision/solver.hpp"
 #include "physics/collision/types.hpp"
 
