@@ -312,13 +312,17 @@ void
 resolveDynamicPair(
     MovingCollider& mover_a,
     MovingCollider& mover_b,
-    float dt
+    float dt,
+    const CollisionRules* rules
 ) noexcept
 {
     ColliderShape shape_a =
         makeWorldShape(*mover_a.transform, mover_a.collider);
     ColliderShape shape_b =
         makeWorldShape(*mover_b.transform, mover_b.collider);
+
+    if (rules && !rules->canCollide(mover_a.group, mover_b.group))
+        return;
 
     if (resolveDynamicOverlap(mover_a, mover_b, shape_a, shape_b))
         return;

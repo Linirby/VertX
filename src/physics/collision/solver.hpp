@@ -1,5 +1,6 @@
 #pragma once
 
+#include "lili2d/physics/collision_rules.hpp"
 #include "physics/collision/types.hpp"
 
 #include <vector>
@@ -18,7 +19,8 @@ void
 resolveDynamicPair(
     MovingCollider& mover_a,
     MovingCollider& mover_b,
-    float dt
+    float dt,
+    const CollisionRules* rules
 ) noexcept;
 
 } // namespace lili::detail

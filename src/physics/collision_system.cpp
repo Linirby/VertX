@@ -156,7 +156,7 @@ CollisionSystem::fixedUpdate(
     for (int iteration = 0; iteration < solver_iterations; ++iteration) {
         for (size_t i = 0; i < movers.size(); ++i) {
             for (size_t j = i + 1; j < movers.size(); ++j)
-                detail::resolveDynamicPair(movers[i], movers[j], dt);
+                detail::resolveDynamicPair(movers[i], movers[j], dt, rules);
         }
 
         resolveStaticPass(movers, static_colliders, dt, rules);

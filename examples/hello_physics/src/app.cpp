@@ -206,12 +206,13 @@ Game::onEvent(const lili::Event& event)
 
                 auto& test_trans =
                     ecs_reg.getComponent<lili::cTransform>(test_entity);
-                test_trans.pos = { -50.0f, 0.0f };
-                test_trans.prev_pos = test_trans.pos;
-                auto& box_trans =
+                test_trans.pos = { -100.0f, 0.0f };
+                auto& blue_trans =
                     ecs_reg.getComponent<lili::cTransform>(blue_box);
-                box_trans.pos = { 50.0f, 0.0f };
-                box_trans.prev_pos = box_trans.pos;
+                blue_trans.pos = { 100.0f, 100.0f };
+                auto& green_trans =
+                    ecs_reg.getComponent<lili::cTransform>(green_box);
+                green_trans.pos = { 100.0f, -100.0f };
             }
         }
     }
