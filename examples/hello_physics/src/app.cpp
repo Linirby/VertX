@@ -1,6 +1,7 @@
 #include "app.hpp"
 
 #include <cstdint>
+#include <iostream>
 #include <lili2d/components/circle_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
 #include <lili2d/components/rect_collider.hpp>
@@ -152,14 +153,13 @@ Game::onInit()
     ecs_reg.addComponents(
         borders[3], lili::cRectCollider{ .size = lili::Vec2(50.0f, win_size.y) }
     );
-
     borders[4] = lili::createRect(
         ecs_reg,
         {
-            .transform = { .pos = lili::Vec2(0.0f, 50.0f), },
+            .transform = { .pos = lili::Vec2(0.0f, 0.0f), },
             .render2d = {
                 .color = lili::Vec4(1.0f, 1.0f, 1.0f, 0.6f),
-                .size = lili::Vec2(50.0f, win_size.y - 100),
+                .size = lili::Vec2(50.0f, win_size.y - 200.0f),
                 .layer = 2.0f,
             },
         }
@@ -167,7 +167,7 @@ Game::onInit()
     ecs_reg.addComponents(
         borders[4],
         lili::cRectCollider{
-            .size = lili::Vec2(50.0f, win_size.y),
+            .size = lili::Vec2(50.0f, win_size.y - 200.0f),
             .group = ALLOW_PLAYER,
         }
     );
@@ -175,10 +175,10 @@ Game::onInit()
     auto* rules = getCollisionRules();
     rules->setPair(PLAYER, ALLOW_PLAYER, false); // group 1 and 2 don't collide
     rules->onCollision(
-        DEFAULT,
-        ALLOW_PLAYER,
-        [this]([[maybe_unused]] const lili::CollisionContext& context) {
-            resetMovers();
+        ALLOW_PLAYER, // basically, green box here :3
+        DEFAULT,      // basically, every solide but the player in our case
+        []([[maybe_unused]] const lili::CollisionContext& context) {
+            std::cout << "Oh, Green has touched something!" << '\n';
         }
     );
 
@@ -190,7 +190,7 @@ Game::onInit()
         {
             .transform = {
                 .pos = lili::Vec2(0.0f, -win_size.y * 0.5f + 80.0f),
-                .scale = lili::Vec2(4.0f, 4.0f),
+                .scale = lili::Vec2(3.0f, 3.0f),
             },
             .render2d = {
                 .color = lili::Vec4(1.0f, 1.0f, 1.0f, 0.5f),

@@ -117,14 +117,17 @@ resolveStaticPass(
     std::vector<detail::MovingCollider>& movers,
     const std::vector<detail::StaticCollider>& static_colliders,
     float dt,
-    const CollisionRules* rules
+    const CollisionRules* rules,
+    std::vector<CollisionContext>& contexts
 ) noexcept
 {
     if (static_colliders.empty())
         return;
 
     for (detail::MovingCollider& mover : movers) {
-        detail::resolveAgainstStatic(mover, static_colliders, dt, rules);
+        detail::resolveAgainstStatic(
+            mover, static_colliders, dt, rules, contexts
+        );
         mover.blocked_sides |=
             detail::detectTouchingStaticSides(mover, static_colliders, rules);
     }
@@ -152,21 +155,22 @@ CollisionSystem::fixedUpdate(
     if (movers.empty())
         return;
 
-    // TODO: store contexts during collisions solving
-
-    resolveStaticPass(movers, static_colliders, dt, rules);
+    resolveStaticPass(movers, static_colliders, dt, rules, contexts);
 
     constexpr int solver_iterations = 4;
     for (int iteration = 0; iteration < solver_iterations; ++iteration) {
         for (size_t i = 0; i < movers.size(); ++i)
             for (size_t j = i + 1; j < movers.size(); ++j)
-                detail::resolveDynamicPair(movers[i], movers[j], dt, rules);
+                detail::resolveDynamicPair(
+                    movers[i], movers[j], dt, rules, contexts
+                );
 
-        resolveStaticPass(movers, static_colliders, dt, rules);
+        resolveStaticPass(movers, static_colliders, dt, rules, contexts);
     }
 
-    for (const auto& ctx : contexts)
-        rules->runCollisionCallbacks(ctx);
+    if (rules)
+        for (const auto& ctx : contexts)
+            rules->runCollisionCallbacks(ctx);
     contexts.clear();
 }
 

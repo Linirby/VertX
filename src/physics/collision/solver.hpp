@@ -12,7 +12,8 @@ resolveAgainstStatic(
     MovingCollider& mover,
     const std::vector<StaticCollider>& static_colliders,
     float dt,
-    const CollisionRules* rules
+    const CollisionRules* rules,
+    std::vector<CollisionContext>& contexts
 ) noexcept;
 
 void
@@ -20,7 +21,8 @@ resolveDynamicPair(
     MovingCollider& mover_a,
     MovingCollider& mover_b,
     float dt,
-    const CollisionRules* rules
+    const CollisionRules* rules,
+    std::vector<CollisionContext>& contexts
 ) noexcept;
 
 } // namespace lili::detail

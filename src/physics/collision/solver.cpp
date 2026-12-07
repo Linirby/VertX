@@ -117,7 +117,8 @@ void
 pushOutOverlappingStatic(
     MovingCollider& mover,
     const std::vector<StaticCollider>& static_colliders,
-    const CollisionRules* rules
+    const CollisionRules* rules,
+    std::vector<CollisionContext>& contexts
 ) noexcept
 {
     for (const StaticCollider& static_col : static_colliders) {
@@ -132,6 +133,15 @@ pushOutOverlappingStatic(
         mover.transform->pos += overlap.normal * overlap.depth;
         mover.blocked_sides |= sideInDirection(-overlap.normal);
         recordContact(mover.body, overlap.normal);
+
+        contexts.push_back(
+            CollisionContext{
+                .entity_a = mover.entity,
+                .entity_b = static_col.entity,
+                .group_a = mover.group,
+                .group_b = static_col.group,
+            }
+        );
 
         Vec2 velocity(mover.velocity->x, mover.velocity->y);
         float speed_along_normal = velocity.dot(overlap.normal);
@@ -148,7 +158,8 @@ sweepAlongMovement(
     MovingCollider& mover,
     const std::vector<StaticCollider>& static_colliders,
     float dt,
-    const CollisionRules* rules
+    const CollisionRules* rules,
+    std::vector<CollisionContext>& contexts
 ) noexcept
 {
     for (int pass = 0; pass < 3; ++pass) {
@@ -157,14 +168,17 @@ sweepAlongMovement(
         Vec2 movement_delta = Vec2(mover.velocity->x, mover.velocity->y) * dt;
 
         SweepHit earliest_hit;
+        const StaticCollider* earliest_static_col = nullptr;
         for (const StaticCollider& static_col : static_colliders) {
             if (rules && !rules->canCollide(mover.group, static_col.group))
                 continue;
             SweepHit candidate =
                 sweepShape(mover_shape, movement_delta, static_col.shape);
             if (candidate.hit &&
-                candidate.hit_fraction < earliest_hit.hit_fraction)
+                candidate.hit_fraction < earliest_hit.hit_fraction) {
                 earliest_hit = candidate;
+                earliest_static_col = &static_col;
+            }
         }
         if (!earliest_hit.hit)
             break;
@@ -176,6 +190,16 @@ sweepAlongMovement(
 
         mover.blocked_sides |= sideInDirection(-earliest_hit.normal);
         recordContact(mover.body, earliest_hit.normal);
+
+        if (earliest_static_col)
+            contexts.push_back(
+                CollisionContext{
+                    .entity_a = mover.entity,
+                    .entity_b = earliest_static_col->entity,
+                    .group_a = mover.group,
+                    .group_b = earliest_static_col->group,
+                }
+            );
 
         float bounciness = mover.body ? mover.body->bounciness : 0.0f;
         if (bounciness > 0.0f) {
@@ -206,7 +230,8 @@ resolveDynamicOverlap(
     MovingCollider& mover_a,
     MovingCollider& mover_b,
     const ColliderShape& shape_a,
-    const ColliderShape& shape_b
+    const ColliderShape& shape_b,
+    std::vector<CollisionContext>& contexts
 ) noexcept
 {
     OverlapHit overlap = computeOverlap(shape_a, shape_b);
@@ -215,6 +240,15 @@ resolveDynamicOverlap(
 
     recordContact(mover_a.body, overlap.normal);
     recordContact(mover_b.body, -overlap.normal);
+
+    contexts.push_back(
+        CollisionContext{
+            .entity_a = mover_a.entity,
+            .entity_b = mover_b.entity,
+            .group_a = mover_a.group,
+            .group_b = mover_b.group,
+        }
+    );
 
     auto shares = computeMassShares(mover_a, mover_b, overlap.normal);
     if (!shares)
@@ -232,7 +266,8 @@ resolveDynamicSweep(
     MovingCollider& mover_b,
     const ColliderShape& shape_a,
     const ColliderShape& shape_b,
-    float dt
+    float dt,
+    std::vector<CollisionContext>& contexts
 ) noexcept
 {
     Vec2 relative_velocity(
@@ -245,6 +280,15 @@ resolveDynamicSweep(
 
     recordContact(mover_a.body, sweep_hit.normal);
     recordContact(mover_b.body, -sweep_hit.normal);
+
+    contexts.push_back(
+        CollisionContext{
+            .entity_a = mover_a.entity,
+            .entity_b = mover_b.entity,
+            .group_a = mover_a.group,
+            .group_b = mover_b.group,
+        }
+    );
 
     auto shares = computeMassShares(mover_a, mover_b, sweep_hit.normal);
     if (!shares)
@@ -301,11 +345,12 @@ resolveAgainstStatic(
     MovingCollider& mover,
     const std::vector<StaticCollider>& static_colliders,
     float dt,
-    const CollisionRules* rules
+    const CollisionRules* rules,
+    std::vector<CollisionContext>& contexts
 ) noexcept
 {
-    pushOutOverlappingStatic(mover, static_colliders, rules);
-    sweepAlongMovement(mover, static_colliders, dt, rules);
+    pushOutOverlappingStatic(mover, static_colliders, rules, contexts);
+    sweepAlongMovement(mover, static_colliders, dt, rules, contexts);
 }
 
 void
@@ -313,7 +358,8 @@ resolveDynamicPair(
     MovingCollider& mover_a,
     MovingCollider& mover_b,
     float dt,
-    const CollisionRules* rules
+    const CollisionRules* rules,
+    std::vector<CollisionContext>& contexts
 ) noexcept
 {
     ColliderShape shape_a =
@@ -323,11 +369,9 @@ resolveDynamicPair(
 
     if (rules && !rules->canCollide(mover_a.group, mover_b.group))
         return;
-
-    if (resolveDynamicOverlap(mover_a, mover_b, shape_a, shape_b))
+    if (resolveDynamicOverlap(mover_a, mover_b, shape_a, shape_b, contexts))
         return;
-
-    resolveDynamicSweep(mover_a, mover_b, shape_a, shape_b, dt);
+    resolveDynamicSweep(mover_a, mover_b, shape_a, shape_b, dt, contexts);
 }
 
 } // namespace lili::detail
