@@ -147,20 +147,27 @@ CollisionSystem::fixedUpdate(
     std::vector<detail::StaticCollider> static_colliders =
         collectStaticColliders(registry);
     std::vector<detail::MovingCollider> movers = collectMovers(registry);
+    std::vector<CollisionContext> contexts{};
+
     if (movers.empty())
         return;
+
+    // TODO: store contexts during collisions solving
 
     resolveStaticPass(movers, static_colliders, dt, rules);
 
     constexpr int solver_iterations = 4;
     for (int iteration = 0; iteration < solver_iterations; ++iteration) {
-        for (size_t i = 0; i < movers.size(); ++i) {
+        for (size_t i = 0; i < movers.size(); ++i)
             for (size_t j = i + 1; j < movers.size(); ++j)
                 detail::resolveDynamicPair(movers[i], movers[j], dt, rules);
-        }
 
         resolveStaticPass(movers, static_colliders, dt, rules);
     }
+
+    for (const auto& ctx : contexts)
+        rules->runCollisionCallbacks(ctx);
+    contexts.clear();
 }
 
 } // namespace lili

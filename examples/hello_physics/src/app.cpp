@@ -1,8 +1,10 @@
 #include "app.hpp"
 
+#include <cstdint>
 #include <lili2d/components/circle_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
 #include <lili2d/components/rect_collider.hpp>
+#include <lili2d/components/render2d.hpp>
 #include <lili2d/components/transform.hpp>
 #include <lili2d/components/ui_layout.hpp>
 #include <lili2d/components/velocity.hpp>
@@ -20,6 +22,17 @@
 #include <lili2d/geometry/vec4.hpp>
 #include <lili2d/physics/collision_rules.hpp>
 #include <lili2d/render/gpu/pass_types.hpp>
+
+namespace {
+
+enum Groups : uint8_t
+{
+    DEFAULT = 0,
+    PLAYER = 1,
+    ALLOW_PLAYER = 2,
+};
+
+} // namespace
 
 void
 Game::onInit()
@@ -53,7 +66,7 @@ Game::onInit()
         lili::cDynamicBody{ .damping = DAMPING },
         lili::cCircleCollider{
             .radius = 25.0f,
-            .group = 1,
+            .group = PLAYER,
         }
     );
 
@@ -92,7 +105,7 @@ Game::onInit()
         lili::cDynamicBody{ .damping = DAMPING, .mass = 3.0f },
         lili::cRectCollider{
             .size = lili::Vec2(50.0f, 50.0f),
-            .group = 2,
+            .group = ALLOW_PLAYER,
         }
     );
 
@@ -143,10 +156,10 @@ Game::onInit()
     borders[4] = lili::createRect(
         ecs_reg,
         {
-            .transform = { .pos = lili::Vec2(0.0f, 0.0f), },
+            .transform = { .pos = lili::Vec2(0.0f, 50.0f), },
             .render2d = {
                 .color = lili::Vec4(1.0f, 1.0f, 1.0f, 0.6f),
-                .size = lili::Vec2(50.0f, win_size.y),
+                .size = lili::Vec2(50.0f, win_size.y - 100),
                 .layer = 2.0f,
             },
         }
@@ -155,18 +168,25 @@ Game::onInit()
         borders[4],
         lili::cRectCollider{
             .size = lili::Vec2(50.0f, win_size.y),
-            .group = 2,
+            .group = ALLOW_PLAYER,
         }
     );
 
     auto* rules = getCollisionRules();
-    rules->setPair(1, 2, false); // group 1 and 2, can't collide between us
+    rules->setPair(PLAYER, ALLOW_PLAYER, false); // group 1 and 2 don't collide
+    rules->onCollision(
+        DEFAULT,
+        ALLOW_PLAYER,
+        [this]([[maybe_unused]] const lili::CollisionContext& context) {
+            resetMovers();
+        }
+    );
 
     intruction_text = lili::createText(
         ecs_reg,
-        "LMB/RMB + DRAG: move blue\n"
-        "WASD / ARROWS:  move white\n"
-        "R:              reset",
+        "LMB/RMB + DRAG:         move blue\n"
+        "WASD / ARROWS:          move white\n"
+        "R / GREEN TOUCH BORDER: reset",
         {
             .transform = {
                 .pos = lili::Vec2(0.0f, -win_size.y * 0.5f + 80.0f),
@@ -192,28 +212,8 @@ Game::onEvent(const lili::Event& event)
         if (event.keyJustPressed(kb_ev)) {
             if (kb_ev.key == lili::Key::ESCAPE)
                 shutdown();
-            if (kb_ev.key == lili::Key::R) {
-                lili::ECSRegistry& ecs_reg = getECSRegistry();
-                auto& body_pool = ecs_reg.getPool<lili::cDynamicBody>();
-                for (auto& body : body_pool.getComponents()) {
-                    body.force = {};
-                    body.impulse = {};
-                }
-
-                auto& vel_pool = ecs_reg.getPool<lili::cVelocity>();
-                for (auto& vel : vel_pool.getComponents())
-                    vel = {};
-
-                auto& test_trans =
-                    ecs_reg.getComponent<lili::cTransform>(test_entity);
-                test_trans.pos = { -100.0f, 0.0f };
-                auto& blue_trans =
-                    ecs_reg.getComponent<lili::cTransform>(blue_box);
-                blue_trans.pos = { 100.0f, 100.0f };
-                auto& green_trans =
-                    ecs_reg.getComponent<lili::cTransform>(green_box);
-                green_trans.pos = { 100.0f, -100.0f };
-            }
+            if (kb_ev.key == lili::Key::R)
+                resetMovers();
         }
     }
 }
@@ -248,4 +248,26 @@ Game::onUpdate(float dt)
             dir.y += 1.0f;
     }
     body.force = dir.normalized() * ACCEL;
+}
+
+void
+Game::resetMovers()
+{
+    lili::ECSRegistry& ecs_reg = getECSRegistry();
+    auto& body_pool = ecs_reg.getPool<lili::cDynamicBody>();
+    for (auto& body : body_pool.getComponents()) {
+        body.force = {};
+        body.impulse = {};
+    }
+
+    auto& vel_pool = ecs_reg.getPool<lili::cVelocity>();
+    for (auto& vel : vel_pool.getComponents())
+        vel = {};
+
+    auto& test_trans = ecs_reg.getComponent<lili::cTransform>(test_entity);
+    test_trans.pos = { -100.0f, 0.0f };
+    auto& blue_trans = ecs_reg.getComponent<lili::cTransform>(blue_box);
+    blue_trans.pos = { 100.0f, 100.0f };
+    auto& green_trans = ecs_reg.getComponent<lili::cTransform>(green_box);
+    green_trans.pos = { 100.0f, -100.0f };
 }
