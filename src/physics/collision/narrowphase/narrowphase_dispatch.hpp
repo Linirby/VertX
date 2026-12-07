@@ -1,5 +1,6 @@
 #pragma once
 
+#include "lili2d/physics/collision_rules.hpp"
 #include "physics/collision/types.hpp"
 #include <vector>
 
@@ -20,8 +21,9 @@ sweepShape(
 
 [[nodiscard]] uint8_t
 detectTouchingStaticSides(
-    const ColliderShape& mover_shape,
-    const std::vector<ColliderShape>& static_shapes
+    const MovingCollider& mover_shape,
+    const std::vector<StaticCollider>& static_shapes,
+    const CollisionRules* rules
 ) noexcept;
 
 } // namespace lili::detail

@@ -8,6 +8,7 @@
 #include "lili2d/geometry/circle_shape.hpp"
 #include "lili2d/geometry/rect_shape.hpp"
 #include "lili2d/geometry/vec2.hpp"
+#include "lili2d/physics/collision_rules.hpp"
 
 #include <cstdint>
 #include <variant>
@@ -40,12 +41,21 @@ struct OverlapHit
     Vec2 normal{};
 };
 
-struct Mover
+struct StaticCollider
+{
+    uint8_t group = 0;
+    uint32_t entity = 0;
+    ColliderShape shape;
+};
+
+struct MovingCollider
 {
     cTransform* transform;
     cVelocity* velocity;
     ColliderRef collider;
     cDynamicBody* body;
+    uint32_t entity = 0;
+    CollisionGroup group = 0;
     uint8_t blocked_sides = BlockedSide::NONE;
 };
 

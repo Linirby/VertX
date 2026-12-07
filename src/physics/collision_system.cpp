@@ -6,11 +6,13 @@
 #include "lili2d/components/transform.hpp"
 #include "lili2d/components/velocity.hpp"
 #include "lili2d/ecs/ecs_view.hpp"
+#include "lili2d/physics/collision_rules.hpp"
 #include "physics/collision/narrowphase/narrowphase_dispatch.hpp"
 #include "physics/collision/solver.hpp"
 #include "physics/collision/types.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace lili {
@@ -25,17 +27,21 @@ resetContacts(ECSRegistry& registry)
     });
 }
 
-[[nodiscard]] std::vector<detail::ColliderShape>
-collectStaticShapes(ECSRegistry& registry)
+[[nodiscard]] std::vector<detail::StaticCollider>
+collectStaticColliders(ECSRegistry& registry)
 {
-    std::vector<detail::ColliderShape> static_shapes;
+    std::vector<detail::StaticCollider> static_colliders;
     ECSView<cTransform, cRectCollider>(registry).each(
         [&](Entity entity,
             const cTransform& transform,
             const cRectCollider& collider) {
             if (collider.physical && !registry.hasComponent<cVelocity>(entity))
-                static_shapes.emplace_back(
-                    detail::makeWorldRect(transform, collider)
+                static_colliders.emplace_back(
+                    detail::StaticCollider{
+                        .group = collider.group,
+                        .entity = entity,
+                        .shape = detail::makeWorldRect(transform, collider),
+                    }
                 );
         }
     );
@@ -44,27 +50,40 @@ collectStaticShapes(ECSRegistry& registry)
             const cTransform& transform,
             const cCircleCollider& collider) {
             if (collider.physical && !registry.hasComponent<cVelocity>(entity))
-                static_shapes.emplace_back(
-                    detail::makeWorldCircle(transform, collider)
+                static_colliders.emplace_back(
+                    detail::StaticCollider{
+                        .group = collider.group,
+                        .entity = entity,
+                        .shape = detail::makeWorldCircle(transform, collider),
+                    }
                 );
         }
     );
-    return static_shapes;
+    return static_colliders;
 }
 
-[[nodiscard]] std::vector<detail::Mover>
+[[nodiscard]] std::vector<detail::MovingCollider>
 collectMovers(ECSRegistry& registry)
 {
-    std::vector<detail::Mover> movers;
+    std::vector<detail::MovingCollider> movers;
     auto push_mover = [&](Entity entity,
                           cTransform& transform,
                           cVelocity& velocity,
-                          detail::ColliderRef collider) {
+                          detail::ColliderRef collider,
+                          uint8_t collider_group) {
         auto* body = registry.hasComponent<cDynamicBody>(entity)
                          ? &registry.getComponent<cDynamicBody>(entity)
                          : nullptr;
         movers.push_back(
-            { &transform, &velocity, collider, body, detail::BlockedSide::NONE }
+            {
+                &transform,
+                &velocity,
+                collider,
+                body,
+                entity,
+                collider_group,
+                detail::BlockedSide::NONE,
+            }
         );
     };
 
@@ -74,7 +93,9 @@ collectMovers(ECSRegistry& registry)
             cVelocity& velocity,
             const cRectCollider& collider) {
             if (collider.physical)
-                push_mover(entity, transform, velocity, &collider);
+                push_mover(
+                    entity, transform, velocity, &collider, collider.group
+                );
         }
     );
     ECSView<cTransform, cVelocity, cCircleCollider>(registry).each(
@@ -83,7 +104,9 @@ collectMovers(ECSRegistry& registry)
             cVelocity& velocity,
             const cCircleCollider& collider) {
             if (collider.physical)
-                push_mover(entity, transform, velocity, &collider);
+                push_mover(
+                    entity, transform, velocity, &collider, collider.group
+                );
         }
     );
     return movers;
@@ -91,40 +114,43 @@ collectMovers(ECSRegistry& registry)
 
 void
 resolveStaticPass(
-    std::vector<detail::Mover>& movers,
-    const std::vector<detail::ColliderShape>& static_shapes,
-    float dt
+    std::vector<detail::MovingCollider>& movers,
+    const std::vector<detail::StaticCollider>& static_colliders,
+    float dt,
+    const CollisionRules* rules
 ) noexcept
 {
-    if (static_shapes.empty())
+    if (static_colliders.empty())
         return;
 
-    for (detail::Mover& mover : movers) {
-        detail::resolveAgainstStatic(mover, static_shapes, dt);
-        mover.blocked_sides |= detail::detectTouchingStaticSides(
-            detail::makeWorldShape(*mover.transform, mover.collider),
-            static_shapes
-        );
+    for (detail::MovingCollider& mover : movers) {
+        detail::resolveAgainstStatic(mover, static_colliders, dt, rules);
+        mover.blocked_sides |=
+            detail::detectTouchingStaticSides(mover, static_colliders, rules);
     }
 }
 
 } // namespace
 
 void
-CollisionSystem::fixedUpdate(ECSRegistry& registry, float dt)
+CollisionSystem::fixedUpdate(
+    ECSRegistry& registry,
+    float dt,
+    const CollisionRules* rules
+)
 {
     if (dt <= 0.0f)
         return;
 
     resetContacts(registry);
 
-    std::vector<detail::ColliderShape> static_shapes =
-        collectStaticShapes(registry);
-    std::vector<detail::Mover> movers = collectMovers(registry);
+    std::vector<detail::StaticCollider> static_colliders =
+        collectStaticColliders(registry);
+    std::vector<detail::MovingCollider> movers = collectMovers(registry);
     if (movers.empty())
         return;
 
-    resolveStaticPass(movers, static_shapes, dt);
+    resolveStaticPass(movers, static_colliders, dt, rules);
 
     constexpr int solver_iterations = 4;
     for (int iteration = 0; iteration < solver_iterations; ++iteration) {
@@ -133,7 +159,7 @@ CollisionSystem::fixedUpdate(ECSRegistry& registry, float dt)
                 detail::resolveDynamicPair(movers[i], movers[j], dt);
         }
 
-        resolveStaticPass(movers, static_shapes, dt);
+        resolveStaticPass(movers, static_colliders, dt, rules);
     }
 }
 

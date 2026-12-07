@@ -9,6 +9,7 @@
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/core/window.hpp"
 #include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/physics/collision_rules.hpp"
 #include "lili2d/physics/collision_system.hpp"
 #include "lili2d/physics/dynamic_body_system.hpp"
 #include "lili2d/physics/movement_system.hpp"
@@ -49,6 +50,7 @@ Game::Game(
         std::make_unique<lili::DynamicBatch>(getRenderer(), nullptr);
     ecs_registry = std::make_unique<ECSRegistry>();
     scene_manager = std::make_unique<SceneManager>();
+    collision_rules = std::make_unique<CollisionRules>();
 }
 
 Game::~Game()
@@ -170,7 +172,7 @@ Game::onFixedUpdate(float dt)
         scene_manager->fixedUpdate(dt);
 
     DynamicBodySystem::fixedUpdate(*ecs_registry, dt, thread_pool.get());
-    CollisionSystem::fixedUpdate(*ecs_registry, dt);
+    CollisionSystem::fixedUpdate(*ecs_registry, dt, collision_rules.get());
     MovementSystem::fixedUpdate(*ecs_registry, dt, thread_pool.get());
 }
 

@@ -11,6 +11,7 @@
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/core/window.hpp"
 #include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/physics/collision_rules.hpp"
 #include "lili2d/render/2d/dynamic_batch.hpp"
 #include "lili2d/render/renderer.hpp"
 
@@ -145,6 +146,14 @@ public:
         return scene_manager.get();
     }
 
+    /// @brief Gets the collision rules.
+    /// @return Pointer to the CollisionRules.
+    [[nodiscard]] inline CollisionRules*
+    getCollisionRules() const noexcept
+    {
+        return collision_rules.get();
+    }
+
     /// @brief Gets the TPS used in the game clock.
     /// @return A float of the used TPS.
     [[nodiscard]] inline float
@@ -201,12 +210,13 @@ public:
     }
 
 private:
-    std::unique_ptr<Window> window;
-    std::unique_ptr<Renderer> renderer;
-    std::unique_ptr<ThreadPool> thread_pool;
-    std::unique_ptr<DynamicBatch> dynamic_batch;
-    std::unique_ptr<ECSRegistry> ecs_registry;
-    std::unique_ptr<SceneManager> scene_manager;
+    std::unique_ptr<Window> window = nullptr;
+    std::unique_ptr<Renderer> renderer = nullptr;
+    std::unique_ptr<ThreadPool> thread_pool = nullptr;
+    std::unique_ptr<DynamicBatch> dynamic_batch = nullptr;
+    std::unique_ptr<ECSRegistry> ecs_registry = nullptr;
+    std::unique_ptr<SceneManager> scene_manager = nullptr;
+    std::unique_ptr<CollisionRules> collision_rules = nullptr;
     EngineConfig engine_config;
     Clock clock;
     bool running = false;

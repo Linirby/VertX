@@ -8,12 +8,17 @@ namespace lili::detail {
 
 void
 resolveAgainstStatic(
-    Mover& mover,
-    const std::vector<ColliderShape>& static_shapes,
-    float dt
+    MovingCollider& mover,
+    const std::vector<StaticCollider>& static_colliders,
+    float dt,
+    const CollisionRules* rules
 ) noexcept;
 
 void
-resolveDynamicPair(Mover& mover_a, Mover& mover_b, float dt) noexcept;
+resolveDynamicPair(
+    MovingCollider& mover_a,
+    MovingCollider& mover_b,
+    float dt
+) noexcept;
 
 } // namespace lili::detail

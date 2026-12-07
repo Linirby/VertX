@@ -18,6 +18,7 @@
 #include <lili2d/entities/text.hpp>
 #include <lili2d/geometry/vec2.hpp>
 #include <lili2d/geometry/vec4.hpp>
+#include <lili2d/physics/collision_rules.hpp>
 #include <lili2d/render/gpu/pass_types.hpp>
 
 void
@@ -38,8 +39,11 @@ Game::onInit()
     test_entity = lili::createCircle(
         ecs_reg,
         {
-            .transform = { .pos = lili::Vec2(-50.0f, 0.0f), },
-            .render2d = { .use_interpolation = true, },
+            .transform = { .pos = lili::Vec2(-100.0f, 0.0f), },
+            .render2d = {
+                .color = lili::Vec4(1.0f, 0.0f, 0.0f, 1.0f),
+                .use_interpolation = true,
+            },
             .circle = { .radius = 25.0f, },
         }
     );
@@ -47,7 +51,49 @@ Game::onInit()
         test_entity,
         lili::cVelocity{},
         lili::cDynamicBody{ .damping = DAMPING },
-        lili::cCircleCollider{ .radius = 25.0f }
+        lili::cCircleCollider{
+            .radius = 25.0f,
+            .group = 1,
+        }
+    );
+
+    blue_box = lili::createRect(
+        ecs_reg,
+        {
+            .transform = { .pos = lili::Vec2(100.0f, 100.0f), },
+            .render2d = {
+                .color = lili::Vec4(0.0f, 0.0f, 1.0f, 1.0f),
+                .size = lili::Vec2(50.0f, 50.0f),
+                .use_interpolation = true,
+            },
+        }
+    );
+    ecs_reg.addComponents(
+        blue_box,
+        lili::cVelocity{},
+        lili::cDynamicBody{ .damping = DAMPING, .mass = 3.0f },
+        lili::cRectCollider{ .size = lili::Vec2(50.0f, 50.0f) }
+    );
+
+    green_box = lili::createRect(
+        ecs_reg,
+        {
+            .transform = { .pos = lili::Vec2(100.0f, -100.0f), },
+            .render2d = {
+                .color = lili::Vec4(0.0f, 1.0f, 0.0f, 0.6f),
+                .size = lili::Vec2(50.0f, 50.0f),
+                .use_interpolation = true,
+            },
+        }
+    );
+    ecs_reg.addComponents(
+        green_box,
+        lili::cVelocity{},
+        lili::cDynamicBody{ .damping = DAMPING, .mass = 3.0f },
+        lili::cRectCollider{
+            .size = lili::Vec2(50.0f, 50.0f),
+            .group = 2,
+        }
     );
 
     lili::Vec2 win_size = getWindow()->getSize();
@@ -94,23 +140,27 @@ Game::onInit()
         borders[3], lili::cRectCollider{ .size = lili::Vec2(50.0f, win_size.y) }
     );
 
-    blue_box = lili::createRect(
+    borders[4] = lili::createRect(
         ecs_reg,
         {
-            .transform = { .pos = lili::Vec2(50.0f, 0.0f), },
+            .transform = { .pos = lili::Vec2(0.0f, 0.0f), },
             .render2d = {
-                .color = lili::Vec4(0.0f, 0.0f, 1.0f, 1.0f),
-                .size = lili::Vec2(50.0f, 50.0f),
-                .use_interpolation = true,
+                .color = lili::Vec4(1.0f, 1.0f, 1.0f, 0.6f),
+                .size = lili::Vec2(50.0f, win_size.y),
+                .layer = 2.0f,
             },
         }
     );
     ecs_reg.addComponents(
-        blue_box,
-        lili::cVelocity{},
-        lili::cDynamicBody{ .damping = DAMPING, .mass = 3.0f },
-        lili::cRectCollider{ .size = lili::Vec2(50.0f, 50.0f) }
+        borders[4],
+        lili::cRectCollider{
+            .size = lili::Vec2(50.0f, win_size.y),
+            .group = 2,
+        }
     );
+
+    auto* rules = getCollisionRules();
+    rules->setPair(1, 2, false); // group 1 and 2, can't collide between us
 
     intruction_text = lili::createText(
         ecs_reg,

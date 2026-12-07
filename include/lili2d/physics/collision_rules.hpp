@@ -13,10 +13,10 @@ using CollisionGroup = uint8_t;
 
 struct CollisionContext
 {
-    uint64_t entity_a = 0;
-    uint64_t entity_b = 0;
-    CollisionGroup group_a{};
-    CollisionGroup group_b{};
+    uint32_t entity_a = 0;
+    uint32_t entity_b = 0;
+    CollisionGroup group_a = 0;
+    CollisionGroup group_b = 0;
 };
 
 class CollisionRules

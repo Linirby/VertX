@@ -7,6 +7,7 @@ add_library(lili_physics OBJECT
     collision/solver.cpp
     collision/types.cpp
 
+    collision_rules.cpp
     collision_system.cpp
     dynamic_body_system.cpp
     movement_system.cpp

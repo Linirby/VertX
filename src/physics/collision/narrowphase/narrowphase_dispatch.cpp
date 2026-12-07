@@ -2,6 +2,7 @@
 #include "physics/collision/narrowphase/narrowphase_aabb.hpp"
 #include "physics/collision/narrowphase/narrowphase_circle.hpp"
 #include "physics/collision/narrowphase/narrowphase_mixed.hpp"
+#include "physics/collision/types.hpp"
 
 namespace lili::detail {
 
@@ -42,18 +43,21 @@ sweepShape(
 
 uint8_t
 detectTouchingStaticSides(
-    const ColliderShape& mover_shape,
-    const std::vector<ColliderShape>& static_shapes
+    const MovingCollider& mover,
+    const std::vector<StaticCollider>& static_colliders,
+    const CollisionRules* rules
 ) noexcept
 {
     uint8_t blocked = BlockedSide::NONE;
-    for (const ColliderShape& wall : static_shapes) {
+    for (const StaticCollider& static_col : static_colliders) {
+        if (rules && !rules->canCollide(mover.group, static_col.group))
+            continue;
         blocked |= std::visit(
             [](const auto& mover, const auto& target) -> uint8_t {
                 return detectTouchingSides(mover, target);
             },
-            mover_shape,
-            wall
+            detail::makeWorldShape(*mover.transform, mover.collider),
+            static_col.shape
         );
     }
     return blocked;

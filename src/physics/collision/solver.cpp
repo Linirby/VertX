@@ -2,6 +2,7 @@
 
 #include "lili2d/components/dynamic_body.hpp"
 #include "lili2d/components/velocity.hpp"
+#include "lili2d/physics/collision_rules.hpp"
 #include "physics/collision/narrowphase/narrowphase_dispatch.hpp"
 #include "physics/collision/types.hpp"
 
@@ -40,7 +41,11 @@ recordContact(cDynamicBody* body, Vec2 normal) noexcept
 }
 
 [[nodiscard]] std::optional<MassShares>
-computeMassShares(Mover& mover_a, Mover& mover_b, Vec2 push_normal) noexcept
+computeMassShares(
+    MovingCollider& mover_a,
+    MovingCollider& mover_b,
+    Vec2 push_normal
+) noexcept
 {
     bool a_blocked = isBlockedInDirection(mover_a.blocked_sides, push_normal);
     bool b_blocked = isBlockedInDirection(mover_b.blocked_sides, -push_normal);
@@ -86,8 +91,8 @@ computeTangentDampingDelta(
 
 void
 applyPairImpulse(
-    Mover& mover_a,
-    Mover& mover_b,
+    MovingCollider& mover_a,
+    MovingCollider& mover_b,
     Vec2 push_normal,
     float impulse_scale,
     MassShares shares
@@ -110,14 +115,17 @@ applyPairImpulse(
 
 void
 pushOutOverlappingStatic(
-    Mover& mover,
-    const std::vector<ColliderShape>& static_shapes
+    MovingCollider& mover,
+    const std::vector<StaticCollider>& static_colliders,
+    const CollisionRules* rules
 ) noexcept
 {
-    for (const ColliderShape& wall : static_shapes) {
+    for (const StaticCollider& static_col : static_colliders) {
+        if (rules && !rules->canCollide(mover.group, static_col.group))
+            continue;
         ColliderShape mover_shape =
             makeWorldShape(*mover.transform, mover.collider);
-        OverlapHit overlap = computeOverlap(mover_shape, wall);
+        OverlapHit overlap = computeOverlap(mover_shape, static_col.shape);
         if (!overlap.hit)
             continue;
 
@@ -137,9 +145,10 @@ pushOutOverlappingStatic(
 
 void
 sweepAlongMovement(
-    Mover& mover,
-    const std::vector<ColliderShape>& static_shapes,
-    float dt
+    MovingCollider& mover,
+    const std::vector<StaticCollider>& static_colliders,
+    float dt,
+    const CollisionRules* rules
 ) noexcept
 {
     for (int pass = 0; pass < 3; ++pass) {
@@ -148,8 +157,11 @@ sweepAlongMovement(
         Vec2 movement_delta = Vec2(mover.velocity->x, mover.velocity->y) * dt;
 
         SweepHit earliest_hit;
-        for (const ColliderShape& wall : static_shapes) {
-            SweepHit candidate = sweepShape(mover_shape, movement_delta, wall);
+        for (const StaticCollider& static_col : static_colliders) {
+            if (rules && !rules->canCollide(mover.group, static_col.group))
+                continue;
+            SweepHit candidate =
+                sweepShape(mover_shape, movement_delta, static_col.shape);
             if (candidate.hit &&
                 candidate.hit_fraction < earliest_hit.hit_fraction)
                 earliest_hit = candidate;
@@ -191,8 +203,8 @@ sweepAlongMovement(
 
 [[nodiscard]] bool
 resolveDynamicOverlap(
-    Mover& mover_a,
-    Mover& mover_b,
+    MovingCollider& mover_a,
+    MovingCollider& mover_b,
     const ColliderShape& shape_a,
     const ColliderShape& shape_b
 ) noexcept
@@ -216,8 +228,8 @@ resolveDynamicOverlap(
 
 void
 resolveDynamicSweep(
-    Mover& mover_a,
-    Mover& mover_b,
+    MovingCollider& mover_a,
+    MovingCollider& mover_b,
     const ColliderShape& shape_a,
     const ColliderShape& shape_b,
     float dt
@@ -286,17 +298,22 @@ resolveDynamicSweep(
 
 void
 resolveAgainstStatic(
-    Mover& mover,
-    const std::vector<ColliderShape>& static_shapes,
-    float dt
+    MovingCollider& mover,
+    const std::vector<StaticCollider>& static_colliders,
+    float dt,
+    const CollisionRules* rules
 ) noexcept
 {
-    pushOutOverlappingStatic(mover, static_shapes);
-    sweepAlongMovement(mover, static_shapes, dt);
+    pushOutOverlappingStatic(mover, static_colliders, rules);
+    sweepAlongMovement(mover, static_colliders, dt, rules);
 }
 
 void
-resolveDynamicPair(Mover& mover_a, Mover& mover_b, float dt) noexcept
+resolveDynamicPair(
+    MovingCollider& mover_a,
+    MovingCollider& mover_b,
+    float dt
+) noexcept
 {
     ColliderShape shape_a =
         makeWorldShape(*mover_a.transform, mover_a.collider);

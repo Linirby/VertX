@@ -5,6 +5,7 @@
 #include <lili2d/core/mouse.hpp>
 #include <lili2d/ecs/entity.hpp>
 #include <lili2d/geometry/vec2.hpp>
+#include <lili2d/physics/collision_rules.hpp>
 #include <lili2d/render/common/camera.hpp>
 
 class Game : public lili::Game
@@ -24,8 +25,10 @@ private:
     lili::Vec2 start_impulse_pos = { 0.0f, 0.0f };
 
     lili::Entity test_entity;
-    std::array<lili::Entity, 4> borders{};
     lili::Entity blue_box;
+    lili::Entity green_box;
+
+    std::array<lili::Entity, 5> borders{};
 
     lili::Camera camera;
     lili::Entity intruction_text;
