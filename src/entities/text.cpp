@@ -1,7 +1,7 @@
 #include "lili2d/entities/text.hpp"
 #include "lili2d/components/render2d.hpp"
 #include "lili2d/components/text.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 #include "lili2d/render/2d/bitmap_font.hpp"
 #include <string_view>
@@ -10,7 +10,7 @@ namespace lili {
 
 Entity
 createText(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     std::string_view content,
     const TextParameters& params
 )

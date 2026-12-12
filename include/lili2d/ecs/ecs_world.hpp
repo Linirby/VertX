@@ -17,7 +17,7 @@ template<typename... Components>
 class ECSView;
 
 /// @brief Central registry that manages entities and their components.
-class ECSRegistry
+class ECSWorld
 {
 public:
     /// @brief Checks if the given entity is valid and active.

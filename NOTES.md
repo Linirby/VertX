@@ -1,9 +1,15 @@
 # Notes
 
-## KEEP FOR LATER
+## TODO :3
 
+- Add a TextureRegistry with 0(1) access, to avoid copying textures everywhere
+  (like in SliceUV, could avoid having a raw pointer in it)
+- Does I really need Tile struct?
 - Build new TileMap2D system, the last was based on an old 3d project, and it was
   spaghetti code.
+
+## KEEP FOR LATER
+
 - Simplify process to create an Animation (now: load atlas -> slice -> register)
 - GPUMesh::transferToGpu() -> replace every frame allocation, by a persistent buffer
   for the transfer buffer.
@@ -27,7 +33,7 @@
   copying frame and uniform vectors on registration.
 - ResourceManager / AssetManager / AssetRegistry -> take `string_view` keys/scopes
   (zero-alloc cache hits) and `span<const string_view>` for multi-file loads.
-- ComponentPool / ECSRegistry / StringArena / ActionMap -> return `std::span`
+- ComponentPool / ECSWorld / StringArena / ActionMap -> return `std::span`
   instead of mutable `vector&` or static empty vectors (protects invariants).
 - Texture / BitmapFont / Material / GPUMesh -> replace raw `(ptr, len)` and
   `void*+size` APIs with `std::span` (e.g. `span<const std::byte>`).

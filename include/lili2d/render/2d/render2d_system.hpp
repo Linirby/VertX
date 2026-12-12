@@ -1,6 +1,6 @@
 #pragma once
 
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 #include "lili2d/geometry/vec2.hpp"
 #include "lili2d/geometry/vec4.hpp"
@@ -29,17 +29,17 @@ enum class DrawType : uint8_t
 /// batching 2D entities.
 struct DrawItem
 {
-    Texture* texture;        ///< The texture
-    Vec4 color;              ///< The color/tint
-    Vec2 pos;                ///< The position
-    Vec2 prev_pos;           ///< The previous pos for interpolation
-    Vec2 size;               ///< The size
-    float layer;             ///< The layer/depth
-    float rotation;          ///< The rotation
-    Entity entity;           ///< The entity (the ID)
-    uint16_t material_id;    ///< The material ID
-    RenderLayer render_pass; ///< The render pass (WORLD2D / UI / ...)
-    DrawType type;           ///< The type of the item
+    Texture* texture;       ///< The texture
+    Vec4 color;             ///< The color/tint
+    Vec2 pos;               ///< The position
+    Vec2 prev_pos;          ///< The previous pos for interpolation
+    Vec2 size;              ///< The size
+    float layer;            ///< The layer/depth
+    float rotation;         ///< The rotation
+    Entity entity;          ///< The entity (the ID)
+    uint32_t material_id;   ///< The material ID
+    RenderPass render_pass; ///< The render pass (WORLD2D / UI / ...)
+    DrawType type;          ///< The type of the item
 
     /// @brief Type-specific payload union for the draw item.
     union Nature
@@ -106,7 +106,7 @@ public:
     /// explicit font.
     static void
     render(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         DynamicBatch& batch,
         Texture* the_white_pixel,
         BitmapFont* default_font,
@@ -118,20 +118,20 @@ private:
     inline static std::vector<uint32_t> item_indices;
 
     inline static float current_layer = std::numeric_limits<float>::lowest();
-    inline static RenderLayer current_render_pass = RenderLayer::UNDEFINE;
-    inline static uint16_t current_material_id = 0;
+    inline static RenderPass current_render_pass = RenderPass::UNDEFINE;
+    inline static uint32_t current_material_id = 0;
     inline static Texture* current_texture = nullptr;
 
     static void
-    pushSprites(ECSRegistry& registry);
+    pushSprites(ECSWorld& registry);
     static void
-    pushRects(ECSRegistry& registry, Texture* the_white_pixel);
+    pushRects(ECSWorld& registry, Texture* the_white_pixel);
     static void
-    pushCircles(ECSRegistry& registry, Texture* the_white_pixel);
+    pushCircles(ECSWorld& registry, Texture* the_white_pixel);
     static void
-    pushLines(ECSRegistry& registry, Texture* the_white_pixel);
+    pushLines(ECSWorld& registry, Texture* the_white_pixel);
     static void
-    pushTexts(ECSRegistry& registry, BitmapFont* default_font);
+    pushTexts(ECSWorld& registry, BitmapFont* default_font);
 
     static bool
     compareIndex(uint32_t idx_a, uint32_t idx_b)

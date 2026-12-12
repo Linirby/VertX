@@ -3,14 +3,14 @@
 #include "lili2d/physics/collision_rules.hpp"
 namespace lili {
 
-class ECSRegistry;
+class ECSWorld;
 
 class CollisionSystem
 {
 public:
     static void
     fixedUpdate(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         float dt,
         const CollisionRules* rules = nullptr
     );

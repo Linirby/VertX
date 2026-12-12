@@ -57,7 +57,7 @@ AtlasMap::slice(int num_columns, int num_rows)
 
     for (int j = 0; j < num_rows; ++j)
         for (int i = 0; i < num_columns; ++i) {
-            SliceUV slice;
+            Slice slice;
             slice.texture = full_texture.get();
             slice.u_min = i * u_step + u_inset;
             slice.v_min = j * v_step + v_inset;
@@ -69,17 +69,17 @@ AtlasMap::slice(int num_columns, int num_rows)
         }
 }
 
-std::vector<SliceUV>
+std::vector<Slice>
 AtlasMap::getSliceUVs(int start_index, int count) const
 {
-    std::vector<SliceUV> result;
+    std::vector<Slice> result;
     result.reserve(count);
     for (int i = 0; i < count; ++i)
         result.push_back(getSliceUV(start_index + i));
     return result;
 }
 
-std::vector<SliceUV>
+std::vector<Slice>
 AtlasMap::getSliceUVs(Point2 start, Point2 end) const
 {
     int start_col = static_cast<int>(start.x);
@@ -87,7 +87,7 @@ AtlasMap::getSliceUVs(Point2 start, Point2 end) const
     int end_col = static_cast<int>(end.x);
     int end_row = static_cast<int>(end.y);
 
-    std::vector<SliceUV> result;
+    std::vector<Slice> result;
 
     if (start_row == end_row) {
         int step = (start_col <= end_col) ? 1 : -1;

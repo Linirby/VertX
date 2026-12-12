@@ -99,14 +99,14 @@ Renderer::submit(
     Model model,
     const Mat3& transform,
     float layer,
-    RenderLayer layer_type
+    RenderPass layer_type
 )
 {
-    if (layer_type == RenderLayer::WORLD2D)
+    if (layer_type == RenderPass::WORLD2D)
         world_2d_queue[layer].push_back({ model, transform, layer });
-    if (layer_type == RenderLayer::UI)
+    if (layer_type == RenderPass::UI)
         ui_queue[layer].push_back({ model, transform, layer });
-    if (layer_type == RenderLayer::PIXEL_WORLD2D)
+    if (layer_type == RenderPass::PIXEL_WORLD2D)
         pixel_world_2d_queue[layer].push_back({ model, transform, layer });
 }
 

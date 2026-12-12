@@ -11,8 +11,8 @@
 #include <lili2d/core/action_map.hpp>
 #include <lili2d/core/engine_config.hpp>
 #include <lili2d/core/game.hpp>
-#include <lili2d/ecs/ecs_registry.hpp>
 #include <lili2d/ecs/ecs_view.hpp>
+#include <lili2d/ecs/ecs_world.hpp>
 #include <lili2d/ecs/entity.hpp>
 #include <lili2d/entities/sprite.hpp>
 #include <lili2d/entities/text.hpp>
@@ -53,7 +53,7 @@ App::onInit()
     action_map.add("Zoom", { Key::I });
     action_map.add("Dezoom", { Key::K });
 
-    ECSRegistry& ecs_reg = getECSRegistry();
+    ECSWorld& ecs_reg = getECSWorld();
     intruction_text = createText(
         ecs_reg,
         "CAMERA Controls\n"
@@ -65,7 +65,7 @@ App::onInit()
         "  M:       Toggle multithreading",
         {
             .transform = { .scale = lili::Vec2(3.0f, 3.0f) },
-            .render2d = { .render_pass = lili::RenderLayer::UI },
+            .render2d = { .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(
@@ -82,7 +82,7 @@ App::onInit()
         "",
         {
             .transform = { .scale = lili::Vec2(3.0f, 3.0f) },
-            .render2d = { .render_pass = lili::RenderLayer::UI },
+            .render2d = { .render_pass = lili::RenderPass::UI },
             .text = { .capacity = 64 },
         }
     );
@@ -143,7 +143,7 @@ App::onUpdate(float dt)
         cam_zoom -= dt;
     cam.setZoom(cam_zoom);
 
-    auto& ecs_reg = getECSRegistry();
+    auto& ecs_reg = getECSWorld();
     auto& string_arena = ecs_reg.getStringArena();
     auto& text = ecs_reg.getComponent<cText>(info_text);
     string_arena.formatAt(
@@ -160,7 +160,7 @@ App::onFixedUpdate(float dt)
 {
     Game::onFixedUpdate(dt);
 
-    NBodySystem::fixedUpdate(getECSRegistry(), dt, getThreadPool());
+    NBodySystem::fixedUpdate(getECSWorld(), dt, getThreadPool());
 }
 
 void
@@ -178,7 +178,7 @@ App::spawnRandomBall()
     Vec2 vel = Vec2(disVel(gen), disVel(gen));
     float mass = disScale(gen);
 
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
     Entity ent = createSprite(
         registry,
         getRenderer(),
@@ -216,7 +216,7 @@ App::destroyRandomBall()
     size_t index = dis(gen);
     Entity ent = spawned_entities[index];
 
-    getECSRegistry().destroyEntity(ent);
+    getECSWorld().destroyEntity(ent);
     spawned_entities.erase(spawned_entities.begin() + index);
 }
 

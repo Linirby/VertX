@@ -11,7 +11,7 @@ namespace lili {
 
 [[nodiscard]] Entity
 createSprite(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Renderer* renderer,
     const std::string& img_path,
     SpriteParameters params
@@ -33,7 +33,7 @@ createSprite(
     };
 
     cSprite sprite = params.sprite;
-    sprite.slice = SliceUV{
+    sprite.slice = Slice{
         .texture = texture,
         .width = static_cast<float>(texture->getWidth()),
         .height = static_cast<float>(texture->getHeight()),
@@ -44,11 +44,7 @@ createSprite(
 }
 
 [[nodiscard]] Entity
-createSprite(
-    ECSRegistry& registry,
-    const SliceUV& sliceUV,
-    SpriteParameters params
-)
+createSprite(ECSWorld& registry, const Slice& sliceUV, SpriteParameters params)
 {
     Entity entity = registry.createEntity();
 

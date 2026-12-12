@@ -79,7 +79,7 @@ public:
         Model model,
         const Mat3& transform,
         float layer,
-        RenderLayer layer_type
+        RenderPass layer_type
     );
     /// @brief Ends the rendering frame.
     void

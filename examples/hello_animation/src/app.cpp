@@ -20,21 +20,19 @@ App::onInit()
     Assets::setHotReloadEnabled(true);
 
     Renderer* renderer = getRenderer();
-    ECSRegistry& ecs_reg = getECSRegistry();
-    AnimationRegistry& anim_reg = AnimationRegistry::get();
+    ECSWorld& ecs_reg = getECSWorld();
+    auto& anim_reg = AnimationRegistry::get();
 
     AtlasMap* head_atlas =
         Assets::loadAtlas("head_atlas", renderer, "head_animation.png", 8, 1);
-    anim_reg.registerAnimation(
-        "head", Animation(head_atlas->getSliceUVs(0, 8))
-    );
+    anim_reg.add("head", Animation(head_atlas->getSliceUVs(0, 8)));
 
     head_sprite = createAnimatedSprite(
         ecs_reg,
         "head",
         {
             .transform{ .scale = Vec2(15.0f, 15.0f) },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
             .animation{ .frame_time = 0.15f },
         }
     );

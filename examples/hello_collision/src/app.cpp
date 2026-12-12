@@ -11,7 +11,7 @@ using namespace lili;
 App::App()
   : Game("hello_collision - Lili2D", 800, 800)
 {
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
 
     cursor_rect = createRect(
         registry,
@@ -85,7 +85,7 @@ App::App()
         "- line: 3",
         {
             .transform{ .scale = { 3.0f, 3.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     registry.addComponents(
@@ -128,7 +128,7 @@ App::onUpdate(float dt)
 {
     Game::onUpdate(dt);
 
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
     CursorSystem::update(
         registry, dt, getThreadPool(), active_shape, random_rect, line_debug_box
     );

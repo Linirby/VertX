@@ -5,8 +5,8 @@
 
 namespace lili {
 
-/// @brief Enum defining different rendering layers/passes.
-enum class RenderLayer : uint8_t
+/// @brief Enum defining different rendering passes.
+enum class RenderPass : uint8_t
 {
     UNDEFINE,      ///< The Undefine one.
     WORLD2D,       ///< The 2D world layer.

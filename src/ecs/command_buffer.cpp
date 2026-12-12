@@ -5,7 +5,7 @@ namespace lili {
 void
 CommandBuffer::createEntity()
 {
-    commands.push_back([](ECSRegistry& registry) {
+    commands.push_back([](ECSWorld& registry) {
         (void)registry.createEntity();
     });
 }
@@ -13,13 +13,13 @@ CommandBuffer::createEntity()
 void
 CommandBuffer::destroyEntity(Entity entity)
 {
-    commands.push_back([entity](ECSRegistry& registry) {
+    commands.push_back([entity](ECSWorld& registry) {
         registry.destroyEntity(entity);
     });
 }
 
 void
-CommandBuffer::play(ECSRegistry& registry)
+CommandBuffer::play(ECSWorld& registry)
 {
     for (auto& command : commands)
         command(registry);

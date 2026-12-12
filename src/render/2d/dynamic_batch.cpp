@@ -32,7 +32,7 @@ DynamicBatch::DynamicBatch(Renderer* renderer, Texture* texture)
 
 void
 DynamicBatch::addSprite(
-    const SliceUV& slice,
+    const Slice& slice,
     Vec2 position,
     Vec2 scale,
     float rotation,
@@ -128,7 +128,7 @@ DynamicBatch::addText(
 }
 
 void
-DynamicBatch::flush(float layer, RenderLayer render_pass, uint16_t material_id)
+DynamicBatch::flush(float layer, RenderPass render_pass, uint16_t material_id)
 {
     if (mesh_data.vertices.empty())
         return;
@@ -143,9 +143,9 @@ DynamicBatch::flush(float layer, RenderLayer render_pass, uint16_t material_id)
     BatchItem& current_item = batch_pool[pool_idx++];
     current_item.mesh->update(mesh_data, renderer->getCurrentCommandBuffer());
 
-    MaterialRegistry& mat_reg = MaterialRegistry::get();
-    if (material_id < mat_reg.assetCount())
-        current_item.material = mat_reg.getMaterial(material_id);
+    auto& mat_reg = MaterialRegistry::get();
+    if (material_id < mat_reg.count())
+        current_item.material = mat_reg.get(material_id);
     else
         current_item.material = Material();
     if (active_texture)

@@ -11,7 +11,7 @@ using namespace lili;
 
 void
 CursorSystem::update(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     float dt,
     ThreadPool* thread_pool,
     ShapeMode& active_shape,
@@ -53,7 +53,7 @@ CursorSystem::update(
 
 void
 CursorSystem::updateEntity(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Entity entity,
     CursorComponent& cursor,
     cTransform& trans,

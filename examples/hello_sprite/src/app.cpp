@@ -8,7 +8,7 @@ using namespace lili;
 void
 App::onInit()
 {
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
     Renderer* renderer = getRenderer();
 
     cat_img = createSprite(

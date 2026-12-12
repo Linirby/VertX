@@ -20,7 +20,7 @@ namespace lili {
 namespace {
 
 void
-resetContacts(ECSRegistry& registry)
+resetContacts(ECSWorld& registry)
 {
     ECSView<cDynamicBody>(registry).each([](Entity, cDynamicBody& body) {
         body.contacts = {};
@@ -28,7 +28,7 @@ resetContacts(ECSRegistry& registry)
 }
 
 [[nodiscard]] std::vector<detail::StaticCollider>
-collectStaticColliders(ECSRegistry& registry)
+collectStaticColliders(ECSWorld& registry)
 {
     std::vector<detail::StaticCollider> static_colliders;
     ECSView<cTransform, cRectCollider>(registry).each(
@@ -63,7 +63,7 @@ collectStaticColliders(ECSRegistry& registry)
 }
 
 [[nodiscard]] std::vector<detail::MovingCollider>
-collectMovers(ECSRegistry& registry)
+collectMovers(ECSWorld& registry)
 {
     std::vector<detail::MovingCollider> movers;
     auto push_mover = [&](Entity entity,
@@ -137,7 +137,7 @@ resolveStaticPass(
 
 void
 CollisionSystem::fixedUpdate(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     float dt,
     const CollisionRules* rules
 )

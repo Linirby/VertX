@@ -2,7 +2,7 @@
 
 namespace lili {
 
-Animation::Animation(const std::vector<SliceUV>& frames)
+Animation::Animation(const std::vector<Slice>& frames)
   : frames(frames)
 {
 }

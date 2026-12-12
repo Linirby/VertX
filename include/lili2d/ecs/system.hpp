@@ -3,8 +3,8 @@
 #include <cstdint>
 
 #include "lili2d/core/thread_pool.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
 #include "lili2d/ecs/ecs_view.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 
 namespace lili {
@@ -19,12 +19,12 @@ public:
 
     /// @brief Runs the system update loop. Decides dynamically between
     /// single-threaded and parallel execution.
-    /// @param registry The ECSRegistry.
+    /// @param registry The ECSWorld.
     /// @param dt Delta time.
     /// @param thread_pool Pointer to the ThreadPool. If nullptr, runs
     /// single-threaded.
     virtual void
-    run(ECSRegistry& registry, float dt, ThreadPool* thread_pool) = 0;
+    run(ECSWorld& registry, float dt, ThreadPool* thread_pool) = 0;
 };
 
 /// @brief Templated base class for all ECS systems operating on a specific
@@ -59,13 +59,13 @@ public:
 
     /// @brief Virtual method that the user overrides to define logic for a
     /// single entity.
-    /// @param registry Reference to the ECSRegistry.
+    /// @param registry Reference to the ECSWorld.
     /// @param entity The current entity.
     /// @param component References to the target components.
     /// @param dt Delta time.
     virtual void
     updateEntity(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         Entity entity,
         Components&... component,
         float dt
@@ -73,7 +73,7 @@ public:
 
     /// @brief Overridden runner that manages execution strategies via ECSView.
     void
-    run(ECSRegistry& registry, float dt, ThreadPool* thread_pool) override
+    run(ECSWorld& registry, float dt, ThreadPool* thread_pool) override
     {
         ECSView<Components...>(registry).parallelEach(
             thread_pool,

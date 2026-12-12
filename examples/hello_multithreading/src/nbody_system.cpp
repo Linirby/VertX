@@ -10,7 +10,7 @@
 
 void
 NBodySystem::updateEntity(
-    lili::ECSRegistry& registry,
+    lili::ECSWorld& registry,
     lili::Entity entity,
     lili::cTransform& trans,
     lili::cDynamicBody& body,

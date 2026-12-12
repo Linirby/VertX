@@ -3,7 +3,7 @@
 #include "lili2d/components/render2d.hpp"
 #include "lili2d/components/sprite.hpp"
 #include "lili2d/components/transform.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 #include "lili2d/render/common/slice_uv.hpp"
 #include <string>
@@ -38,7 +38,7 @@ static_assert(
 /// @return The created Entity.
 [[nodiscard]] Entity
 createSprite(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Renderer* renderer,
     const std::string& img_path,
     SpriteParameters params = {}
@@ -56,8 +56,8 @@ createSprite(
 /// @return The created Entity.
 [[nodiscard]] Entity
 createSprite(
-    ECSRegistry& registry,
-    const SliceUV& sliceUV,
+    ECSWorld& registry,
+    const Slice& sliceUV,
     SpriteParameters params = {}
 );
 

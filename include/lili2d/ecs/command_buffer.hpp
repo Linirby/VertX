@@ -3,7 +3,7 @@
 #include <functional>
 #include <vector>
 
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 
 namespace lili {
@@ -50,7 +50,7 @@ public:
     emplaceComponent(Entity entity, Args&&... args)
     {
         commands.push_back([entity, ... fwd_args = std::forward<Args>(args)](
-                               ECSRegistry& registry
+                               ECSWorld& registry
                            ) mutable {
             registry.emplaceComponent<T>(entity, std::move(fwd_args)...);
         });
@@ -63,16 +63,16 @@ public:
     void
     removeComponent(Entity entity)
     {
-        commands.push_back([entity](ECSRegistry& registry) {
+        commands.push_back([entity](ECSWorld& registry) {
             registry.removeComponent<T>(entity);
         });
     }
 
     /// @brief Executes all queued commands sequentially on the registry and
     /// clears the buffer.
-    /// @param registry The ECSRegistry instance to apply commands to.
+    /// @param registry The ECSWorld instance to apply commands to.
     void
-    play(ECSRegistry& registry);
+    play(ECSWorld& registry);
 
     /// @brief Clears all queued commands without executing them.
     void
@@ -95,7 +95,7 @@ public:
     }
 
 private:
-    std::vector<std::function<void(ECSRegistry&)>> commands;
+    std::vector<std::function<void(ECSWorld&)>> commands;
 };
 
 } // namespace lili

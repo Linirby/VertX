@@ -13,7 +13,7 @@
 #include <lili2d/core/game.hpp>
 #include <lili2d/core/keys.hpp>
 #include <lili2d/core/mouse.hpp>
-#include <lili2d/ecs/ecs_registry.hpp>
+#include <lili2d/ecs/ecs_world.hpp>
 #include <lili2d/ecs/entity.hpp>
 #include <lili2d/entities/circle.hpp>
 #include <lili2d/entities/rect.hpp>
@@ -35,7 +35,7 @@ enum Groups : uint8_t
 };
 
 void
-createEntities(lili::ECSRegistry& ecs_reg, lili::Vec2 win_size)
+createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
 {
     lili::Entity tmp = 0;
 
@@ -175,7 +175,7 @@ createEntities(lili::ECSRegistry& ecs_reg, lili::Vec2 win_size)
 
 void
 applyImpulsions(
-    lili::ECSRegistry& ecs_reg,
+    lili::ECSWorld& ecs_reg,
     lili::Vec2& direction,
     const std::vector<lili::Entity>& entities
 )
@@ -189,7 +189,7 @@ applyImpulsions(
 
 void
 applyForces(
-    lili::ECSRegistry& ecs_reg,
+    lili::ECSWorld& ecs_reg,
     lili::Vec2& dir,
     const std::vector<lili::Entity>& entities
 )
@@ -217,7 +217,7 @@ Game::onInit()
     actions.add("move_up", { lili::Key::UP, lili::Key::W });
     actions.add("move_down", { lili::Key::DOWN, lili::Key::S });
 
-    lili::ECSRegistry& ecs_reg = getECSRegistry();
+    lili::ECSWorld& ecs_reg = getECSWorld();
     createEntities(ecs_reg, getWindow()->getSize());
 
     auto* rules = getCollisionRules();
@@ -255,7 +255,7 @@ Game::onUpdate(float dt)
 {
     lili::Game::onUpdate(dt);
 
-    lili::ECSRegistry& ecs_reg = getECSRegistry();
+    lili::ECSWorld& ecs_reg = getECSWorld();
 
     auto& control_entities = ecs_reg.getPool<cControllable>().getEntities();
     auto& drag_entities = ecs_reg.getPool<cDraggable>().getEntities();
@@ -286,7 +286,7 @@ Game::onUpdate(float dt)
 void
 Game::resetMovers()
 {
-    lili::ECSRegistry& ecs_reg = getECSRegistry();
+    lili::ECSWorld& ecs_reg = getECSWorld();
     for (auto& entity : ecs_reg.getEntities())
         ecs_reg.destroyEntity(entity);
     createEntities(ecs_reg, getWindow()->getSize());

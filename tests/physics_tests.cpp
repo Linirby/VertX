@@ -6,14 +6,14 @@
 #include "lili2d/components/rect_collider.hpp"
 #include "lili2d/components/transform.hpp"
 #include "lili2d/components/velocity.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/physics.hpp"
 
 using namespace lili;
 
 TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     constexpr float dt = 0.1f;
 
     // Static floor: centered at (0, 100), size (200, 20) -> top surface at y =
@@ -231,7 +231,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
 
 TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     constexpr float dt = 0.1f;
 
     SECTION("Elastic head-on collision swaps equal-mass velocities")
@@ -535,7 +535,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
 
 TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     constexpr float dt = 0.1f;
 
     SECTION("Circle landing on static rect floor stops flush and sets bottom")

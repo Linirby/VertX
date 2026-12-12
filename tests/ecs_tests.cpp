@@ -31,7 +31,7 @@ struct Name
 
 TEST_CASE("ECS Registry - Entity Lifecycle", "[ecs][entity]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
 
     Entity e1 = registry.createEntity();
     CHECK(registry.isValid(e1));
@@ -55,7 +55,7 @@ TEST_CASE("ECS Registry - Entity Lifecycle", "[ecs][entity]")
 
 TEST_CASE("ECS Registry - Components", "[ecs][components]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     Entity e = registry.createEntity();
 
     SECTION("Emplace and Query")
@@ -100,7 +100,7 @@ TEST_CASE("ECS Registry - Components", "[ecs][components]")
 
 TEST_CASE("ECS Component Pool - Contiguous Iteration", "[ecs][pool]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     Entity e1 = registry.createEntity();
     Entity e2 = registry.createEntity();
     Entity e3 = registry.createEntity();
@@ -128,7 +128,7 @@ TEST_CASE("ECS Component Pool - Contiguous Iteration", "[ecs][pool]")
 
 TEST_CASE("ECS CommandBuffer - Deferred Operations", "[ecs][command_buffer]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     Entity e = registry.createEntity();
 
     CommandBuffer cmd;
@@ -152,7 +152,7 @@ TEST_CASE("ECS CommandBuffer - Deferred Operations", "[ecs][command_buffer]")
 
 TEST_CASE("ECS View - Multi-Component Iteration", "[ecs][view]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
 
     Entity e1 = registry.createEntity();
     Entity e2 = registry.createEntity();
@@ -302,7 +302,7 @@ TEST_CASE("ECS System<...Components> and addComponents", "[ecs][system]")
 
         void
         updateEntity(
-            [[maybe_unused]] ECSRegistry& registry,
+            [[maybe_unused]] ECSWorld& registry,
             [[maybe_unused]] Entity entity,
             Position& pos,
             Velocity& vel,
@@ -314,7 +314,7 @@ TEST_CASE("ECS System<...Components> and addComponents", "[ecs][system]")
         }
     };
 
-    ECSRegistry registry;
+    ECSWorld registry;
     for (int i = 0; i < 10; ++i) {
         Entity e = registry.createEntity();
         registry.addComponents(
@@ -338,7 +338,7 @@ TEST_CASE("ECS System<...Components> and addComponents", "[ecs][system]")
 
 TEST_CASE("UILayoutSystem - Pivot and Anchor calculations", "[ecs][ui_layout]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     Entity e = registry.createEntity();
     registry.addComponents(
         e,

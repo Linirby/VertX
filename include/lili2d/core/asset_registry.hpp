@@ -19,14 +19,15 @@ template<typename T, typename IdType = uint32_t>
 class AssetRegistry
 {
 protected:
+    /// @brief Default constructor.
+    AssetRegistry() = default;
+
     /// @brief Map associating string keys to asset IDs.
     StringMap<IdType> ids;
     /// @brief Vector storing assets indexed by ID.
     std::vector<T> id_to_asset;
 
 public:
-    /// @brief Default constructor.
-    AssetRegistry() = default;
     /// @brief Virtual destructor.
     virtual ~AssetRegistry() = default;
     /// @brief Deleted copy constructor.
@@ -40,12 +41,19 @@ public:
     AssetRegistry&
     operator=(AssetRegistry&&) = delete;
 
+    static AssetRegistry<T, IdType>&
+    get()
+    {
+        static AssetRegistry<T, IdType> instance;
+        return instance;
+    }
+
     /// @brief Registers an asset using an rvalue reference.
     /// @param key The key to associate with the asset.
     /// @param asset The asset to register.
     /// @return The registered asset's ID.
     virtual IdType
-    registerAsset(const std::string& key, T&& asset)
+    add(const std::string& key, T&& asset)
     {
         auto it = ids.find(key);
         if (it != ids.end()) {
@@ -69,7 +77,7 @@ public:
     /// @param asset The asset to register.
     /// @return The registered asset's ID.
     virtual IdType
-    registerAsset(const std::string& key, const T& asset)
+    add(const std::string& key, const T& asset)
     {
         auto it = ids.find(key);
         if (it != ids.end()) {
@@ -92,7 +100,7 @@ public:
     /// @param key The key to check.
     /// @return True if the asset exists, false otherwise.
     [[nodiscard]] bool
-    hasAsset(std::string_view key) const noexcept
+    has(std::string_view key) const noexcept
     {
         return ids.find(key) != ids.end();
     }
@@ -101,7 +109,7 @@ public:
     /// @param key The key of the asset.
     /// @return The asset's ID.
     [[nodiscard]] IdType
-    getAssetID(std::string_view key) const
+    getID(std::string_view key) const
     {
         auto it = ids.find(key);
         if (it == ids.end())
@@ -115,25 +123,25 @@ public:
     /// @param key The key of the asset.
     /// @return Const reference to the asset.
     [[nodiscard]] const T&
-    getAsset(std::string_view key) const
+    get(std::string_view key) const
     {
-        return this->getAsset(getAssetID(key));
+        return this->get(getID(key));
     }
 
     /// @brief Gets a const reference to the asset with the given key.
     /// @param key The key of the asset.
     /// @return Const reference to the asset.
     [[nodiscard]] T&
-    getAsset(std::string_view key)
+    get(std::string_view key)
     {
-        return this->getAsset(getAssetID(key));
+        return this->get(getID(key));
     }
 
     /// @brief Gets a mutable reference to the asset with the given ID.
     /// @param key The ID of the asset.
     /// @return Mutable reference to the asset.
     [[nodiscard]] T&
-    getAsset(IdType key)
+    get(IdType key)
     {
         if (key >= id_to_asset.size())
             throw std::runtime_error("Asset ID out of range");
@@ -144,7 +152,7 @@ public:
     /// @param key The ID of the asset.
     /// @return Const reference to the asset.
     [[nodiscard]] const T&
-    getAsset(IdType key) const
+    get(IdType key) const
     {
         if (key >= id_to_asset.size())
             throw std::runtime_error("Asset ID out of range");
@@ -154,7 +162,7 @@ public:
     /// @brief Gets the total number of registered assets.
     /// @return The asset count.
     [[nodiscard]] size_t
-    assetCount() const noexcept
+    count() const noexcept
     {
         return id_to_asset.size();
     }
@@ -162,7 +170,7 @@ public:
     /// @brief Gets a pointer to the raw array of registered assets.
     /// @return Pointer to the asset data.
     [[nodiscard]] const T*
-    assetData() const noexcept
+    data() const noexcept
     {
         return id_to_asset.data();
     }

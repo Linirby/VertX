@@ -7,7 +7,7 @@
 namespace lili {
 
 [[nodiscard]] Entity
-createCircle(ECSRegistry& registry, const CircleParameters& params)
+createCircle(ECSWorld& registry, const CircleParameters& params)
 {
     Entity entity = registry.createEntity();
 

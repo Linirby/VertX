@@ -3,7 +3,7 @@
 #include "lili2d/components/render2d.hpp"
 #include "lili2d/components/text.hpp"
 #include "lili2d/components/transform.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 #include <string_view>
 
@@ -29,7 +29,7 @@ struct TextParameters
 /// @return The created Entity.
 [[nodiscard]] Entity
 createText(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     std::string_view content,
     const TextParameters& params = {}
 );

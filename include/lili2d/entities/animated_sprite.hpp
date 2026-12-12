@@ -4,7 +4,7 @@
 #include "lili2d/components/render2d.hpp"
 #include "lili2d/components/sprite.hpp"
 #include "lili2d/components/transform.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include <string_view>
 
 namespace lili {
@@ -31,7 +31,7 @@ struct AnimatedSpriteParameters
 /// @return The created Entity.
 [[nodiscard]] Entity
 createAnimatedSprite(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     std::string_view anim_key,
     const AnimatedSpriteParameters& params = {}
 );

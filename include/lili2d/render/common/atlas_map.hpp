@@ -36,38 +36,38 @@ public:
     /// @brief Gets the SliceUV for a specific column and row.
     /// @param at_pos The 2D position (col, row) of the frame.
     /// @return The SliceUV at the specified position.
-    [[nodiscard]] inline SliceUV
+    [[nodiscard]] inline Slice
     getSliceUV(Point2 at_pos) const noexcept
     {
         int col = static_cast<int>(at_pos.x);
         int row = static_cast<int>(at_pos.y);
         if (col >= 0 && col < n_cols && row >= 0 && row < n_rows)
             return getSliceUV(row * n_cols + col);
-        return SliceUV();
+        return Slice();
     }
 
     /// @brief Gets the SliceUV using a linear 1D index (left-to-right, down).
     /// @param index The 0-based linear index of the frame.
     /// @return The SliceUV at the specified index.
-    [[nodiscard]] inline SliceUV
+    [[nodiscard]] inline Slice
     getSliceUV(int index) const noexcept
     {
         if (index >= 0 && static_cast<size_t>(index) < slices.size())
             return slices[index];
-        return SliceUV();
+        return Slice();
     }
 
     /// @brief Gets a contiguous sequence of SliceUVs using a linear 1D index.
     /// @param start_index The 0-based linear index to start from.
     /// @param count The number of frames to retrieve.
     /// @return A vector of SliceUVs.
-    std::vector<SliceUV>
+    std::vector<Slice>
     getSliceUVs(int start_index, int count) const;
     /// @brief Gets a contiguous sequence of SliceUVs along a row or column.
     /// @param start The 2D starting position (col, row).
     /// @param end The 2D ending position (col, row). Must be on the same axis.
     /// @return A vector of SliceUVs.
-    std::vector<SliceUV>
+    std::vector<Slice>
     getSliceUVs(Point2 start, Point2 end) const;
 
     /// @brief Gets the underlying Texture object.
@@ -80,7 +80,7 @@ public:
 
 private:
     std::unique_ptr<Texture> full_texture;
-    std::vector<SliceUV> slices;
+    std::vector<Slice> slices;
     int n_cols = 1;
     int n_rows = 1;
     Point2 unit_size;

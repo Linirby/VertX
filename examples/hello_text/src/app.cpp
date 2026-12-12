@@ -13,7 +13,7 @@ App::App()
 {
     getWindow()->setResizable(true);
     Renderer* renderer = getRenderer();
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
 
     BitmapFont* font_example =
         Assets::loadFont("lili_font", renderer, "lili_font.png", 16, 6);
@@ -29,7 +29,7 @@ App::App()
                 .rotation = text_rotation,
             },
             .render2d{
-                .render_pass = lili::RenderLayer::UI,
+                .render_pass = lili::RenderPass::UI,
             },
             .text{
                 .font = font_example,
@@ -44,7 +44,7 @@ App::App()
         "<- & ->: change letter spacing | R: rotate",
         {
             .transform{ .scale = Vec2(3.0f, 3.0f) },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
             .text{ .font = font_example },
         }
     );
@@ -74,7 +74,7 @@ void
 App::onUpdate(float dt)
 {
     Game::onUpdate(dt);
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
 
     cText& text_comp = registry.getComponent<cText>(welcome_text);
     cTransform& trans_comp = registry.getComponent<cTransform>(welcome_text);

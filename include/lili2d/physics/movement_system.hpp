@@ -2,7 +2,7 @@
 
 namespace lili {
 
-class ECSRegistry;
+class ECSWorld;
 class ThreadPool;
 
 class MovementSystem
@@ -10,7 +10,7 @@ class MovementSystem
 public:
     static void
     fixedUpdate(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         float dt,
         ThreadPool* thread_pool = nullptr
     );

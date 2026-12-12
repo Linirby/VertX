@@ -3,7 +3,7 @@
 #include "lili2d/components/rect.hpp"
 #include "lili2d/components/render2d.hpp"
 #include "lili2d/components/transform.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 
 namespace lili {
 
@@ -25,6 +25,6 @@ struct RectParameters
 /// @param params The parameters of the rect.
 /// @return The created Entity.
 [[nodiscard]] Entity
-createRect(ECSRegistry& registry, const RectParameters& params = {});
+createRect(ECSWorld& registry, const RectParameters& params = {});
 
 } // namespace lili

@@ -3,7 +3,7 @@
 #include "lili2d/components/line.hpp"
 #include "lili2d/components/render2d.hpp"
 #include "lili2d/components/transform.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 
 namespace lili {
 
@@ -25,6 +25,6 @@ struct LineParameters
 /// @param params The parameters of the line.
 /// @return The created Entity.
 [[nodiscard]] Entity
-createLine(ECSRegistry& registry, const LineParameters& params = {});
+createLine(ECSWorld& registry, const LineParameters& params = {});
 
 } // namespace lili

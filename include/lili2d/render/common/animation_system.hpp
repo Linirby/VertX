@@ -23,7 +23,7 @@ public:
     /// @param dt The frame delta time in seconds.
     void
     updateEntity(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         Entity entity,
         lili::cAnimation& anim_comp,
         lili::cSprite& sprite_comp,
@@ -36,7 +36,7 @@ public:
     /// @param dt The frame delta time in seconds.
     /// @param thread_pool Optional thread pool for parallel execution.
     static void
-    update(ECSRegistry& registry, float dt, ThreadPool* thread_pool = nullptr);
+    update(ECSWorld& registry, float dt, ThreadPool* thread_pool = nullptr);
 };
 
 } // namespace lili

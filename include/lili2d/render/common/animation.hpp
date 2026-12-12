@@ -17,7 +17,7 @@ public:
     Animation() noexcept = default;
     /// @brief Constructs an animation from a pre-built list of frames.
     /// @param frames The sequence of frames.
-    explicit Animation(const std::vector<SliceUV>& frames);
+    explicit Animation(const std::vector<Slice>& frames);
 
     /// @brief Copy constructor.
     Animation(const Animation&) = default;
@@ -41,14 +41,14 @@ public:
     /// @brief Gets a frame by index.
     /// @param index The frame index.
     /// @return Reference to the SliceUV.
-    [[nodiscard]] inline const SliceUV&
+    [[nodiscard]] inline const Slice&
     getFrame(size_t index) const noexcept
     {
         return frames[index];
     }
 
 private:
-    std::vector<SliceUV> frames;
+    std::vector<Slice> frames;
 };
 
 } // namespace lili

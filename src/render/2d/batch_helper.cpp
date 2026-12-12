@@ -26,7 +26,7 @@ rotateAndTranslate(Vec2 local, Vec2 origin, float cos_r, float sin_r) noexcept
 void
 appendSprite(
     MeshData& mesh_data,
-    const SliceUV& slice,
+    const Slice& slice,
     Vec2 pos,
     Vec2 scale,
     float rotation,

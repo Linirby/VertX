@@ -1,6 +1,6 @@
 #include "lili2d/render/common/animation_system.hpp"
 #include "lili2d/core/thread_pool.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/render/common/animation.hpp"
 #include "lili2d/render/common/animation_registry.hpp"
 
@@ -8,18 +8,18 @@ namespace lili {
 
 void
 AnimationSystem::updateEntity(
-    [[maybe_unused]] ECSRegistry& registry,
+    [[maybe_unused]] ECSWorld& registry,
     [[maybe_unused]] Entity entity,
     lili::cAnimation& anim_comp,
     lili::cSprite& sprite_comp,
     float dt
 )
 {
-    AnimationRegistry& anim_reg = AnimationRegistry::get();
+    auto& anim_reg = AnimationRegistry::get();
 
-    if (anim_comp.animation_id >= anim_reg.animationCount())
+    if (anim_comp.animation_id >= anim_reg.count())
         return;
-    const Animation& anim = anim_reg.getAnimation(anim_comp.animation_id);
+    const Animation& anim = anim_reg.get(anim_comp.animation_id);
 
     if (anim.frameCount() == 0)
         return;
@@ -39,11 +39,7 @@ AnimationSystem::updateEntity(
 }
 
 void
-AnimationSystem::update(
-    ECSRegistry& registry,
-    float dt,
-    ThreadPool* thread_pool
-)
+AnimationSystem::update(ECSWorld& registry, float dt, ThreadPool* thread_pool)
 {
     auto sys = AnimationSystem();
     sys.run(registry, dt, thread_pool);

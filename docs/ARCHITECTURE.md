@@ -77,7 +77,7 @@ q.pop();
 
 ## 3. Entity Component System (ECS)
 
-Lili2D implements an Entity Component System (`lili::ECSRegistry`) designed around contiguous memory layouts and data-oriented design (DOD).
+Lili2D implements an Entity Component System (`lili::ECSWorld`) designed around contiguous memory layouts and data-oriented design (DOD).
 
 ### Contiguous Memory Allocation (`ComponentPool<T>`)
 
@@ -125,7 +125,7 @@ for (auto&& [entity, pos, vel, render] : registry.view<Position, Velocity, Rende
 Modifying ECS state (spawning/destroying entities, attaching components) during multithreaded execution creates data races. Lili2D provides `lili::CommandBuffer`:
 
 1. Worker threads query components concurrently and enqueue mutations to thread-safe queues.
-2. At frame tick completion, the main thread flushes `CommandBuffer` into `ECSRegistry`, guaranteeing lock-free system updates.
+2. At frame tick completion, the main thread flushes `CommandBuffer` into `ECSWorld`, guaranteeing lock-free system updates.
 
 ---
 
@@ -278,7 +278,7 @@ Sorted items are appended via `BatchHelper` into a `DynamicBatch`, merging sprit
 
 ### Zero-Allocation Text Storage (`StringArena`)
 
-To keep `cText` trivially copyable and cache-friendly inside ECS pools without heap-allocating `std::string` per entity, `ECSRegistry` owns a contiguous `StringArena` (`std::vector<char>`) with free-list block reuse (`FreeSpace`). `cText` stores only a `uint32_t offset` and `uint32_t length` into the arena.
+To keep `cText` trivially copyable and cache-friendly inside ECS pools without heap-allocating `std::string` per entity, `ECSWorld` owns a contiguous `StringArena` (`std::vector<char>`) with free-list block reuse (`FreeSpace`). `cText` stores only a `uint32_t offset` and `uint32_t length` into the arena.
 
 ### GPU Idle Synchronization & Deleter Protections
 
@@ -312,7 +312,7 @@ Lili2D utilizes SDL3 GPU's uniform push model rather than allocating persistent 
 ```cpp
 struct WaveUniforms { float time, amplitude, frequency, speed; };
 uint16_t mat_id = MaterialRegistry::get().createMaterial("wave", pipeline);
-MaterialRegistry::get().getMaterial(mat_id)->setFragmentUniforms(
+MaterialRegistry::get().get(mat_id)->setFragmentUniforms(
     WaveUniforms{ clock.getTime(), 0.2f, 30.0f, 5.0f }
 );
 ```

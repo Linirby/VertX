@@ -1,5 +1,5 @@
 add_library(lili_world OBJECT
-    tile_registry.cpp
+    tilemap.cpp
 )
 add_library(lili::world ALIAS lili_world)
 

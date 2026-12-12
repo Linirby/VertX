@@ -449,7 +449,7 @@ TEST_CASE("cTransform - Memory Layout and Type Traits", "[core][transform]")
 
 TEST_CASE("cTransform - ECS Integration", "[core][transform][ecs]")
 {
-    ECSRegistry registry;
+    ECSWorld registry;
     Entity entity = registry.createEntity();
 
     SECTION("Emplace and retrieve")

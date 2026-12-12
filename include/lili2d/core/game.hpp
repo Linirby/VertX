@@ -10,7 +10,7 @@
 #include "lili2d/core/scene_manager.hpp"
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/core/window.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/physics/collision_rules.hpp"
 #include "lili2d/render/2d/dynamic_batch.hpp"
 #include "lili2d/render/renderer.hpp"
@@ -122,20 +122,20 @@ public:
         return clock;
     }
 
-    /// @brief Gets a mutable reference to the global ECS registry.
-    /// @return Reference to the ECSRegistry.
-    [[nodiscard]] inline ECSRegistry&
-    getECSRegistry() noexcept
+    /// @brief Gets a mutable reference to the global ECS world.
+    /// @return Reference to the ECSWorld.
+    [[nodiscard]] inline ECSWorld&
+    getECSWorld() noexcept
     {
-        return *ecs_registry;
+        return *ecs_world;
     }
 
-    /// @brief Gets a const reference to the global ECS registry.
-    /// @return Const reference to the ECSRegistry.
-    [[nodiscard]] inline const ECSRegistry&
-    getECSRegistry() const noexcept
+    /// @brief Gets a const reference to the global ECS world.
+    /// @return Const reference to the ECSWorld.
+    [[nodiscard]] inline const ECSWorld&
+    getECSWorld() const noexcept
     {
-        return *ecs_registry;
+        return *ecs_world;
     }
 
     /// @brief Gets the scene manager.
@@ -214,7 +214,7 @@ private:
     std::unique_ptr<Renderer> renderer = nullptr;
     std::unique_ptr<ThreadPool> thread_pool = nullptr;
     std::unique_ptr<DynamicBatch> dynamic_batch = nullptr;
-    std::unique_ptr<ECSRegistry> ecs_registry = nullptr;
+    std::unique_ptr<ECSWorld> ecs_world = nullptr;
     std::unique_ptr<SceneManager> scene_manager = nullptr;
     std::unique_ptr<CollisionRules> collision_rules = nullptr;
     EngineConfig engine_config;
@@ -222,9 +222,9 @@ private:
     bool running = false;
 
     void
-    updateSystems(ECSRegistry& ecs_registry, float dt);
+    updateSystems(ECSWorld& ecs_world, float dt);
     void
-    renderSystems(ECSRegistry& ecs_registry, float alpha);
+    renderSystems(ECSWorld& ecs_world, float alpha);
 };
 
 } // namespace lili

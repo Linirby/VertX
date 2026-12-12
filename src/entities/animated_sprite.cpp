@@ -13,16 +13,16 @@ namespace lili {
 
 Entity
 createAnimatedSprite(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     std::string_view anim_key,
     const AnimatedSpriteParameters& params
 )
 {
-    AnimationRegistry& anim_reg = AnimationRegistry::get();
+    auto& anim_reg = AnimationRegistry::get();
 
     Entity entity = registry.createEntity();
 
-    const Animation& anim = anim_reg.getAnimation(anim_key);
+    const Animation& anim = anim_reg.get(anim_key);
     if (anim.frameCount() == 0)
         throw std::runtime_error(
             "You can't create an AnimatedSprite if the animation has 0 frame"
@@ -31,7 +31,7 @@ createAnimatedSprite(
     uint32_t frame = params.animation.current_frame < anim.frameCount()
                          ? params.animation.current_frame
                          : 0;
-    SliceUV slice = anim.getFrame(frame);
+    Slice slice = anim.getFrame(frame);
 
     cTransform transform = params.transform;
     transform.prev_pos = params.transform.pos;
@@ -45,7 +45,7 @@ createAnimatedSprite(
 
     cAnimation animation = params.animation;
     animation.current_frame = frame;
-    animation.animation_id = anim_reg.getAnimationId(anim_key);
+    animation.animation_id = anim_reg.getID(anim_key);
     animation.frame_timer = 0.0f;
 
     registry.addComponents(entity, transform, render2d, sprite, animation);

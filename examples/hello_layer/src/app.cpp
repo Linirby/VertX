@@ -1,7 +1,7 @@
 #include "app.hpp"
 
 #include <lili2d/components/ui_layout.hpp>
-#include <lili2d/ecs/ecs_registry.hpp>
+#include <lili2d/ecs/ecs_world.hpp>
 #include <lili2d/entities/rect.hpp>
 #include <lili2d/entities/sprite.hpp>
 #include <lili2d/entities/text.hpp>
@@ -11,7 +11,7 @@ using namespace lili;
 App::App()
   : Game("hello_layer - Lili2D", 1024, 576)
 {
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
     Renderer* renderer = getRenderer();
     Window* window = getWindow();
 
@@ -81,7 +81,7 @@ App::App()
         "",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
             .text{ .capacity = 32 },
         }
     );
@@ -99,7 +99,7 @@ App::App()
         "I/K: Increase/decrease red rect layer",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     registry.addComponents(
@@ -117,7 +117,7 @@ App::onEvent(const Event& event)
 {
     Game::onEvent(event);
 
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
 
     if (event.type() == EventType::KEYBOARD) {
         KeyboardEvent kb = event.keyboard();
@@ -142,7 +142,7 @@ App::onUpdate([[maybe_unused]] float dt)
 {
     Game::onUpdate(dt);
 
-    ECSRegistry& ecs_reg = getECSRegistry();
+    ECSWorld& ecs_reg = getECSWorld();
     cText& text_comp = ecs_reg.getComponent<cText>(text_current_layer);
     ecs_reg.getStringArena().formatAt(
         text_comp, "Current layer: {}", red_square_layer

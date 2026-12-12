@@ -10,7 +10,7 @@
 
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/ecs/component_pool.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 
 namespace lili {
@@ -150,8 +150,8 @@ public:
     };
 
     /// @brief Constructs an ECSView for the given registry.
-    /// @param registry The ECSRegistry to query.
-    explicit ECSView(ECSRegistry& registry)
+    /// @param registry The ECSWorld to query.
+    explicit ECSView(ECSWorld& registry)
       : pool_ptrs(&registry.getPool<Components>()...)
     {
         std::apply(

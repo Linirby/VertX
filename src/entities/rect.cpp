@@ -4,7 +4,7 @@
 namespace lili {
 
 [[nodiscard]] Entity
-createRect(ECSRegistry& registry, const RectParameters& params)
+createRect(ECSWorld& registry, const RectParameters& params)
 {
     Entity entity = registry.createEntity();
 

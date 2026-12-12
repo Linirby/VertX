@@ -5,7 +5,7 @@
 namespace lili {
 
 /// @brief Represents a slice of a texture with UV coordinates.
-struct SliceUV
+struct Slice
 {
     Texture* texture = nullptr; ///< The texture.
     float u_min = 0.0f;         ///< Minimum U coordinate.

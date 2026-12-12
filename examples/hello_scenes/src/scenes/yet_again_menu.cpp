@@ -10,14 +10,14 @@ using namespace lili;
 YetAgainScene::YetAgainScene()
   : Scene("YetAgainMenu")
 {
-    ECSRegistry& ecs_reg = *getECSRegistry();
+    ECSWorld& ecs_reg = *getECSWorld();
 
     text = createText(
         ecs_reg,
         "YetAgainMenu Scene",
         {
             .transform{ .scale = { 3.0f, 3.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(
@@ -33,7 +33,7 @@ YetAgainScene::YetAgainScene()
         "J and L to change",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(

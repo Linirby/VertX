@@ -3,7 +3,7 @@
 #include "lili2d/components/circle.hpp"
 #include "lili2d/components/render2d.hpp"
 #include "lili2d/components/transform.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 
 namespace lili {
 
@@ -25,6 +25,6 @@ struct CircleParameters
 /// @param params The parameters for the circle.
 /// @return The created Entity.
 [[nodiscard]] Entity
-createCircle(ECSRegistry& registry, const CircleParameters& params = {});
+createCircle(ECSWorld& registry, const CircleParameters& params = {});
 
 } // namespace lili

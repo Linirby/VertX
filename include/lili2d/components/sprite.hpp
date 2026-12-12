@@ -10,7 +10,7 @@ namespace lili {
 /// `cRender2D::color` for its tint.
 struct cSprite
 {
-    SliceUV slice{}; ///< The UV slice and texture pointer.
+    Slice slice{}; ///< The UV slice and texture pointer.
 };
 
 static_assert(

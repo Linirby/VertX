@@ -23,7 +23,7 @@ class CursorSystem
 public:
     static void
     update(
-        lili::ECSRegistry& registry,
+        lili::ECSWorld& registry,
         float dt,
         lili::ThreadPool* thread_pool,
         ShapeMode& active_shape,
@@ -46,7 +46,7 @@ public:
 
     void
     updateEntity(
-        lili::ECSRegistry& registry,
+        lili::ECSWorld& registry,
         lili::Entity entity,
         CursorComponent& cursor,
         lili::cTransform& trans,

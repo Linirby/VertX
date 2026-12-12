@@ -9,7 +9,7 @@ namespace lili {
 
 void
 MovementSystem::fixedUpdate(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     float dt,
     ThreadPool* thread_pool
 )

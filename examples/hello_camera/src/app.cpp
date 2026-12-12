@@ -15,7 +15,7 @@ App::App()
     getWindow()->setResizable(true);
 
     Renderer* renderer = getRenderer();
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
 
     cam_pos = { 250.0f, 250.0f };
     camera_zoom = camera.getZoom();
@@ -30,7 +30,7 @@ App::App()
             },
             .render2d{
                 .color = Vec4(1.0f, 1.0f, 1.0f, 0.5f),
-                .render_pass = lili::RenderLayer::UI,
+                .render_pass = lili::RenderPass::UI,
             },
             .circle{
                 .radius = 5.0f,
@@ -84,7 +84,7 @@ App::App()
         "",
         {
             .transform{ .scale = Vec2(2.0f, 2.0f) },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
             .text{ .capacity = 64 },
         }
     );
@@ -102,7 +102,7 @@ App::App()
         "WASD = move the camera | IK/LMB RMB = zoom/dezoom",
         {
             .transform{ .scale = Vec2(1.6f, 1.6f) },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     registry.addComponents(
@@ -160,7 +160,7 @@ App::onUpdate(float dt)
         camera_zoom -= 2.0f * dt;
     camera.setZoom(camera_zoom);
 
-    ECSRegistry& ecs_reg = getECSRegistry();
+    ECSWorld& ecs_reg = getECSWorld();
     auto& text_comp = ecs_reg.getComponent<cText>(text_cam_pos);
 
     ecs_reg.getStringArena().formatAt(
