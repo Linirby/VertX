@@ -14,7 +14,7 @@ App::App()
     Assets::setHotReloadEnabled(true);
     Renderer* renderer = getRenderer();
     ECSWorld& ecs_reg = getECSWorld();
-    auto& mat_reg = MaterialRegistry::get();
+    auto& mat_reg = MaterialRegistry::getInstance();
 
     Shader* rect_shader = Assets::loadShader(
         "rect_shader",
@@ -25,7 +25,7 @@ App::App()
     rect_pipeline.reset(renderer->createMainGraphicsPipeline(rect_shader));
     Material custom_rect_mat =
         Material(renderer->getTheWhitePixel(), rect_pipeline.get());
-    mat_reg.registerMaterial("custom:rect", custom_rect_mat);
+    mat_reg.add("custom:rect", custom_rect_mat);
 
     rect = createRect(
         ecs_reg,
@@ -48,7 +48,7 @@ App::App()
     text_pipeline.reset(renderer->createMainGraphicsPipeline(text_shader));
     Material custom_text_mat =
         Material(renderer->getTheWhitePixel(), text_pipeline.get());
-    mat_reg.registerMaterial("custom:text", custom_text_mat);
+    mat_reg.add("custom:text", custom_text_mat);
 
     text = createText(
         ecs_reg,
@@ -98,7 +98,7 @@ App::toggleCustomShaders()
 {
     ECSWorld& ecs_reg = getECSWorld();
     StringArena& string_arena = ecs_reg.getStringArena();
-    auto& mat_reg = MaterialRegistry::get();
+    auto& mat_reg = MaterialRegistry::getInstance();
 
     use_custom_shaders = !use_custom_shaders;
 
@@ -142,7 +142,7 @@ App::onUpdate(float dt)
 {
     Game::onUpdate(dt);
 
-    Material& rect_mat = MaterialRegistry::get().get("custom:rect");
+    Material& rect_mat = MaterialRegistry::getInstance().get("custom:rect");
     rect_mat.setVertexUniforms(
         RectUB{
             .time = getClock().getTime(),
@@ -152,7 +152,7 @@ App::onUpdate(float dt)
         }
     );
 
-    Material& text_mat = MaterialRegistry::get().get("custom:text");
+    Material& text_mat = MaterialRegistry::getInstance().get("custom:text");
     text_mat.setVertexUniforms(
         TextUB{
             .speed = 2.0f,

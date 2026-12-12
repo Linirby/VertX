@@ -21,7 +21,7 @@ App::onInit()
 
     Renderer* renderer = getRenderer();
     ECSWorld& ecs_reg = getECSWorld();
-    auto& anim_reg = AnimationRegistry::get();
+    auto& anim_reg = AnimationRegistry::getInstance();
 
     AtlasMap* head_atlas =
         Assets::loadAtlas("head_atlas", renderer, "head_animation.png", 8, 1);

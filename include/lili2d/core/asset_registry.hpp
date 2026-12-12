@@ -15,7 +15,7 @@ namespace lili {
 /// @brief Generic registry for loading, storing, and referencing game assets.
 /// @tparam T The type of the asset.
 /// @tparam IdType The type of the ID used to reference the asset.
-template<typename T, typename IdType = uint32_t>
+template<typename Derived, typename T, typename IdType = uint32_t>
 class AssetRegistry
 {
 protected:
@@ -41,10 +41,12 @@ public:
     AssetRegistry&
     operator=(AssetRegistry&&) = delete;
 
-    static AssetRegistry<T, IdType>&
-    get()
+    /// @brief Get the singleton instance of the registry.
+    /// @return A reference to the registry.
+    static Derived&
+    getInstance()
     {
-        static AssetRegistry<T, IdType> instance;
+        static Derived instance;
         return instance;
     }
 

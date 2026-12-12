@@ -131,7 +131,7 @@ public:
     /// @param render_pass The render pass to flush.
     /// @param material_id The material ID to look up in MaterialRegistry.
     void
-    flush(float layer, RenderPass render_pass, uint16_t material_id = 0);
+    flush(float layer, RenderPass render_pass, uint32_t material_id = 0);
 
 private:
     Renderer* renderer = nullptr;

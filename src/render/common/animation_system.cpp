@@ -15,7 +15,7 @@ AnimationSystem::updateEntity(
     float dt
 )
 {
-    auto& anim_reg = AnimationRegistry::get();
+    auto& anim_reg = AnimationRegistry::getInstance();
 
     if (anim_comp.animation_id >= anim_reg.count())
         return;

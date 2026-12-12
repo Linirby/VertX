@@ -6,8 +6,10 @@
 namespace lili {
 
 /// @brief Registry for managing animations globally.
-class AnimationRegistry : public AssetRegistry<Animation>
+class AnimationRegistry : public AssetRegistry<AnimationRegistry, Animation>
 {
+    friend class AssetRegistry<AnimationRegistry, Animation>;
+
 private:
     AnimationRegistry() { add("core:none", Animation()); }
 };

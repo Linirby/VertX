@@ -18,7 +18,7 @@ createAnimatedSprite(
     const AnimatedSpriteParameters& params
 )
 {
-    auto& anim_reg = AnimationRegistry::get();
+    auto& anim_reg = AnimationRegistry::getInstance();
 
     Entity entity = registry.createEntity();
 

@@ -6,8 +6,10 @@
 namespace lili {
 
 /// @brief Central registry for defining and storing slice uvs.
-class SliceRegistry : public AssetRegistry<Slice>
+class SliceRegistry : public AssetRegistry<SliceRegistry, Slice>
 {
+    friend class AssetRegistry<SliceRegistry, Slice>;
+
 private:
     SliceRegistry() { add("core:none", Slice()); }
 };

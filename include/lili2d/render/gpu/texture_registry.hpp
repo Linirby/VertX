@@ -5,11 +5,13 @@
 
 namespace lili {
 
-class TextureRegistry : public AssetRegistry<Texture>
+class TextureRegistry : public AssetRegistry<TextureRegistry, Texture>
 {
+    friend class AssetRegistry<TextureRegistry, Texture>;
+
+private:
     // [TODO] add a default texture
-    // private:
-    //     TextureRegistry() { add("core:default", ); }
+    TextureRegistry() {}
 };
 
 } // namespace lili

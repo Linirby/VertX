@@ -128,7 +128,7 @@ DynamicBatch::addText(
 }
 
 void
-DynamicBatch::flush(float layer, RenderPass render_pass, uint16_t material_id)
+DynamicBatch::flush(float layer, RenderPass render_pass, uint32_t material_id)
 {
     if (mesh_data.vertices.empty())
         return;
@@ -143,7 +143,7 @@ DynamicBatch::flush(float layer, RenderPass render_pass, uint16_t material_id)
     BatchItem& current_item = batch_pool[pool_idx++];
     current_item.mesh->update(mesh_data, renderer->getCurrentCommandBuffer());
 
-    auto& mat_reg = MaterialRegistry::get();
+    auto& mat_reg = MaterialRegistry::getInstance();
     if (material_id < mat_reg.count())
         current_item.material = mat_reg.get(material_id);
     else

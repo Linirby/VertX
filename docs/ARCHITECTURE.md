@@ -307,12 +307,12 @@ graph LR
 Lili2D utilizes SDL3 GPU's uniform push model rather than allocating persistent descriptor uniform buffers per draw call, managed centrally via `lili::MaterialRegistry`:
 
 - **Vertex Slot 0 (Engine Uniforms)**: MVP matrix (3x4 columns), tint color (`Vec4`), UV bounds (`Vec4`), render layer, and elapsed engine time.
-- **Vertex Slot 1 & Fragment Slot 0 (Custom User Uniforms)**: Arbitrary user-defined structs pushed into the command buffer stream via `Material::setVertexUniforms(data)` and `Material::setFragmentUniforms(data)`. Entities reference materials by lightweight `uint16_t material_id` handles stored on `cRender2D`.
+- **Vertex Slot 1 & Fragment Slot 0 (Custom User Uniforms)**: Arbitrary user-defined structs pushed into the command buffer stream via `Material::setVertexUniforms(data)` and `Material::setFragmentUniforms(data)`. Entities reference materials by lightweight `uint32_t material_id` handles stored on `cRender2D`.
 
 ```cpp
 struct WaveUniforms { float time, amplitude, frequency, speed; };
-uint16_t mat_id = MaterialRegistry::get().createMaterial("wave", pipeline);
-MaterialRegistry::get().get(mat_id)->setFragmentUniforms(
+uint16_t mat_id = MaterialRegistry::getInstance().createMaterial("wave", pipeline);
+MaterialRegistry::getInstance().get(mat_id)->setFragmentUniforms(
     WaveUniforms{ clock.getTime(), 0.2f, 30.0f, 5.0f }
 );
 ```
