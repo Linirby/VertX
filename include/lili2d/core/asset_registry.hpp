@@ -54,7 +54,7 @@ public:
     /// @param key The key to associate with the asset.
     /// @param asset The asset to register.
     /// @return The registered asset's ID.
-    virtual IdType
+    IdType
     add(const std::string& key, T&& asset)
     {
         auto it = ids.find(key);
@@ -78,7 +78,7 @@ public:
     /// @param key The key to associate with the asset.
     /// @param asset The asset to register.
     /// @return The registered asset's ID.
-    virtual IdType
+    IdType
     add(const std::string& key, const T& asset)
     {
         auto it = ids.find(key);

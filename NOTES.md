@@ -1,13 +1,5 @@
 # Notes
 
-## TODO :3
-
-- Add a TextureRegistry with 0(1) access, to avoid copying textures everywhere
-  (like in SliceUV, could avoid having a raw pointer in it)
-- Does I really need Tile struct?
-- Build new TileMap2D system, the last was based on an old 3d project, and it was
-  spaghetti code.
-
 ## KEEP FOR LATER
 
 - Simplify process to create an Animation (now: load atlas -> slice -> register)

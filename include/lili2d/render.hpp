@@ -19,6 +19,8 @@
 #include "lili2d/render/common/material.hpp"           // IWYU pragma: export
 #include "lili2d/render/common/material_registry.hpp"  // IWYU pragma: export
 #include "lili2d/render/common/model.hpp"              // IWYU pragma: export
+#include "lili2d/render/common/slice_registry.hpp"     // IWYU pragma: export
+#include "lili2d/render/common/slice_uv.hpp"           // IWYU pragma: export
 #include "lili2d/render/common/unit_mesh.hpp"          // IWYU pragma: export
 
 #include "lili2d/render/gpu/gpu_mesh.hpp"               // IWYU pragma: export
@@ -27,7 +29,9 @@
 #include "lili2d/render/gpu/pass_types.hpp"             // IWYU pragma: export
 #include "lili2d/render/gpu/shader.hpp"                 // IWYU pragma: export
 #include "lili2d/render/gpu/texture.hpp"                // IWYU pragma: export
+#include "lili2d/render/gpu/vertex.hpp"                 // IWYU pragma: export
 
 #include "lili2d/render/default_font.hpp"    // IWYU pragma: export
 #include "lili2d/render/default_shaders.hpp" // IWYU pragma: export
+#include "lili2d/render/default_texture.hpp" // IWYU pragma: export
 #include "lili2d/render/renderer.hpp"        // IWYU pragma: export

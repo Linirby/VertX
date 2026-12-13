@@ -4,7 +4,6 @@ add_subdirectory(entities)
 add_subdirectory(geometry)
 add_subdirectory(physics)
 add_subdirectory(render)
-add_subdirectory(world)
 
 add_library(Lili2D SHARED)
 add_library(lili::Lili2D ALIAS Lili2D)
@@ -18,7 +17,6 @@ target_link_libraries(Lili2D
         lili_geometry
         lili_physics
         lili_render
-        lili_world
     PUBLIC
         SDL3::SDL3
         SDL3_image::SDL3_image
@@ -36,7 +34,9 @@ target_include_directories(Lili2D
 include(CheckIPOSupported)
 check_ipo_supported(RESULT result OUTPUT output)
 if(result)
-    set_target_properties(Lili2D PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+    set_target_properties(
+        Lili2D PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
+    )
 else()
     message(WARNING "IPO is not supported: ${output}")
 endif()
