@@ -1,5 +1,7 @@
 # Notes
 
+- Read more about Dynamic AABB Tree method
+
 ## KEEP FOR LATER
 
 - Simplify process to create an Animation (now: load atlas -> slice -> register)
@@ -41,8 +43,6 @@
   `SDL_events.h` from `event.hpp` and make event getters type-safe.
 - Core enums (`Key`, `EventType`, `EaseType`, etc.) -> add explicit underlying
   types (`uint8_t`/`uint16_t`) and use `using enum` in large switches.
-- RaycastResult / Tile -> remove redundant `= default` ctors to restore C++20
-  aggregates (designated initializers); consider `std::optional<RaycastHit>`.
 - CircleShape::contains() / AABB2 / CircleCollider / Mat3 / Mat4 / Camera /
   UILayoutSystem -> mark pure math/collision helpers `constexpr` (drop `sqrt`).
 - Point2 / Point3 -> use `operator<=> = default`; use `operator== = default` on

@@ -33,5 +33,4 @@
 
 #include "lili2d/render/default_font.hpp"    // IWYU pragma: export
 #include "lili2d/render/default_shaders.hpp" // IWYU pragma: export
-#include "lili2d/render/default_texture.hpp" // IWYU pragma: export
 #include "lili2d/render/renderer.hpp"        // IWYU pragma: export
