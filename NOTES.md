@@ -1,6 +1,7 @@
 # Notes
 
 - Read more about Dynamic AABB Tree method
+- Create Tree class/struct and Node struct
 
 ## KEEP FOR LATER
 

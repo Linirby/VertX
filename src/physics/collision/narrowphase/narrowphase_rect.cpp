@@ -1,4 +1,4 @@
-#include "physics/collision/narrowphase/narrowphase_aabb.hpp"
+#include "physics/collision/narrowphase/narrowphase_rect.hpp"
 
 namespace lili::detail {
 

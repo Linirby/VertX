@@ -1,6 +1,6 @@
 #include "physics/collision/narrowphase/narrowphase_mixed.hpp"
-#include "physics/collision/narrowphase/narrowphase_aabb.hpp"
 #include "physics/collision/narrowphase/narrowphase_circle.hpp"
+#include "physics/collision/narrowphase/narrowphase_rect.hpp"
 #include <algorithm>
 
 namespace lili::detail {

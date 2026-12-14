@@ -1,5 +1,5 @@
 add_library(lili_physics OBJECT
-    collision/narrowphase/narrowphase_aabb.cpp
+    collision/narrowphase/narrowphase_rect.cpp
     collision/narrowphase/narrowphase_circle.cpp
     collision/narrowphase/narrowphase_dispatch.cpp
     collision/narrowphase/narrowphase_mixed.cpp
