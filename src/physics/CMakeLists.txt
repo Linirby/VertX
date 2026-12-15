@@ -4,6 +4,7 @@ add_library(lili_physics OBJECT
     collision/narrowphase/narrowphase_dispatch.cpp
     collision/narrowphase/narrowphase_mixed.cpp
 
+    collision/rect_tree.cpp
     collision/solver.cpp
     collision/types.cpp
 
