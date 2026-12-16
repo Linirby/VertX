@@ -51,6 +51,7 @@ Game::Game(
     ecs_world = std::make_unique<ECSWorld>();
     scene_manager = std::make_unique<SceneManager>();
     collision_rules = std::make_unique<CollisionRules>();
+    collision_sys = std::make_unique<CollisionSystem>(8.0f);
 }
 
 Game::~Game()
@@ -172,7 +173,7 @@ Game::onFixedUpdate(float dt)
         scene_manager->fixedUpdate(dt);
 
     DynamicBodySystem::fixedUpdate(*ecs_world, dt, thread_pool.get());
-    CollisionSystem::fixedUpdate(*ecs_world, dt, collision_rules.get());
+    collision_sys->fixedUpdate(*ecs_world, dt, collision_rules.get());
     MovementSystem::fixedUpdate(*ecs_world, dt, thread_pool.get());
 }
 

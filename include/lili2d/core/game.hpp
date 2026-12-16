@@ -12,6 +12,7 @@
 #include "lili2d/core/window.hpp"
 #include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/physics/collision_rules.hpp"
+#include "lili2d/physics/collision_system.hpp"
 #include "lili2d/render/2d/dynamic_batch.hpp"
 #include "lili2d/render/renderer.hpp"
 
@@ -154,6 +155,14 @@ public:
         return collision_rules.get();
     }
 
+    /// @brief Gets the collision system.
+    /// @return Pointer to the CollisionSystem.
+    [[nodiscard]] inline CollisionSystem*
+    getCollisionSystem() const noexcept
+    {
+        return collision_sys.get();
+    }
+
     /// @brief Gets the TPS used in the game clock.
     /// @return A float of the used TPS.
     [[nodiscard]] inline float
@@ -217,6 +226,7 @@ private:
     std::unique_ptr<ECSWorld> ecs_world = nullptr;
     std::unique_ptr<SceneManager> scene_manager = nullptr;
     std::unique_ptr<CollisionRules> collision_rules = nullptr;
+    std::unique_ptr<CollisionSystem> collision_sys = nullptr;
     EngineConfig engine_config;
     Clock clock;
     bool running = false;

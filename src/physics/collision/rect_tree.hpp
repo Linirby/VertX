@@ -24,6 +24,8 @@ struct RectNode
 class RectTree
 {
 public:
+    RectTree() = delete;
+
     explicit RectTree(float fat_margin = 0.0f) noexcept
       : fat_margin(fat_margin)
     {

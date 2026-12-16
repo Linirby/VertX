@@ -41,7 +41,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             cDynamicBody{}
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& trans = registry.getComponent<cTransform>(player);
@@ -74,7 +74,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 10.0f, 10.0f } }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& trans = registry.getComponent<cTransform>(bullet);
@@ -103,7 +103,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             cDynamicBody{}
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& trans = registry.getComponent<cTransform>(player);
@@ -147,7 +147,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             cDynamicBody{}
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& trans = registry.getComponent<cTransform>(player);
@@ -173,7 +173,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             cDynamicBody{}
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& trans = registry.getComponent<cTransform>(player);
@@ -194,7 +194,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             cDynamicBody{ .bounciness = 0.5f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         const auto& vel = registry.getComponent<cVelocity>(ball);
         CHECK(vel.y == Catch::Approx(-50.0f));
@@ -221,7 +221,7 @@ TEST_CASE("CollisionSystem Dynamic vs Static", "[physics][collision]")
             cRectCollider{ .offset = { 0.0f, 0.0f }, .size = { 10.0f, 10.0f } }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& trans = registry.getComponent<cTransform>(mover);
@@ -253,7 +253,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         CHECK(registry.getComponent<cVelocity>(a).x == Catch::Approx(-100.0f));
         CHECK(registry.getComponent<cVelocity>(b).x == Catch::Approx(100.0f));
@@ -280,7 +280,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cDynamicBody{ .bounciness = 0.0f, .mass = 10.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& ta = registry.getComponent<cTransform>(a);
@@ -308,7 +308,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cDynamicBody{ .mass = 3.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         // inv_light = 1, inv_heavy = 1/3 -> 75% push on light (-3px), 25% on
         // heavy (+1px)
@@ -343,7 +343,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cDynamicBody{ .mass = 10.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         const auto& top_contacts =
             registry.getComponent<cDynamicBody>(top).contacts;
@@ -377,7 +377,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cDynamicBody{ .mass = 10.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         const auto& left_contacts =
             registry.getComponent<cDynamicBody>(left_body).contacts;
@@ -417,7 +417,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             cDynamicBody{ .mass = 10.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& pusher_pos = registry.getComponent<cTransform>(pusher).pos;
@@ -467,7 +467,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
             vel.x = 200.0f;
             vel.y = 200.0f;
 
-            CollisionSystem::fixedUpdate(registry, dt);
+            CollisionSystem().fixedUpdate(registry, dt);
             MovementSystem::fixedUpdate(registry, dt, nullptr);
 
             const auto& pusher_pos =
@@ -519,7 +519,7 @@ TEST_CASE("CollisionSystem Dynamic vs Dynamic", "[physics][collision]")
 
         for (int tick = 0; tick < 10; ++tick) {
             registry.getComponent<cVelocity>(body_a).x = 200.0f;
-            CollisionSystem::fixedUpdate(registry, dt);
+            CollisionSystem().fixedUpdate(registry, dt);
             MovementSystem::fixedUpdate(registry, dt, nullptr);
 
             float ax = registry.getComponent<cTransform>(body_a).pos.x;
@@ -558,7 +558,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cDynamicBody{}
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& trans = registry.getComponent<cTransform>(ball);
@@ -589,7 +589,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cCircleCollider{ .radius = 5.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         // Rightmost point touches x = 48 -> center at x = 43
@@ -619,7 +619,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cDynamicBody{ .bounciness = 1.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         const auto& vel = registry.getComponent<cVelocity>(ball);
         CHECK(vel.x == Catch::Approx(-100.0f));
@@ -647,7 +647,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cDynamicBody{}
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         CHECK(
@@ -675,7 +675,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cDynamicBody{ .bounciness = 1.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         const auto& vel = registry.getComponent<cVelocity>(ball);
         CHECK(vel.x == Catch::Approx(-200.0f));
@@ -699,7 +699,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cCircleCollider{ .radius = 5.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         CHECK(
@@ -727,7 +727,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         CHECK(registry.getComponent<cVelocity>(a).x == Catch::Approx(-100.0f));
         CHECK(registry.getComponent<cVelocity>(b).x == Catch::Approx(100.0f));
@@ -752,7 +752,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cDynamicBody{ .bounciness = 1.0f, .mass = 10.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
 
         CHECK(
             registry.getComponent<cVelocity>(rect).x == Catch::Approx(-100.0f)
@@ -790,7 +790,7 @@ TEST_CASE("CollisionSystem Circle Colliders", "[physics][collision][circle]")
             cDynamicBody{ .mass = 1.0f }
         );
 
-        CollisionSystem::fixedUpdate(registry, dt);
+        CollisionSystem().fixedUpdate(registry, dt);
         MovementSystem::fixedUpdate(registry, dt, nullptr);
 
         const auto& pusher_pos = registry.getComponent<cTransform>(pusher).pos;

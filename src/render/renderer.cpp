@@ -1,8 +1,8 @@
 #include "lili2d/render/renderer.hpp"
 
+#include <SDL3/SDL_gpu.h>
 #include <algorithm>
 #include <cstdint>
-#include <iostream>
 #include <map>
 #include <memory>
 #include <stdexcept>
@@ -172,14 +172,12 @@ Renderer::setPresentMode(SDL_GPUPresentMode mode)
                 SDL_GPU_SWAPCHAINCOMPOSITION_SDR,
                 SDL_GPU_PRESENTMODE_MAILBOX
             )) {
-            std::cout << "Mailbox unavailable, trying Immediate\n";
             if (!SDL_SetGPUSwapchainParameters(
                     device.get(),
                     window->getSdlWindow(),
                     SDL_GPU_SWAPCHAINCOMPOSITION_SDR,
                     SDL_GPU_PRESENTMODE_IMMEDIATE
                 )) {
-                std::cout << "Immediate unavailable, trying VSync\n";
                 SDL_SetGPUSwapchainParameters(
                     device.get(),
                     window->getSdlWindow(),
@@ -195,7 +193,6 @@ Renderer::setPresentMode(SDL_GPUPresentMode mode)
                 SDL_GPU_SWAPCHAINCOMPOSITION_SDR,
                 SDL_GPU_PRESENTMODE_IMMEDIATE
             )) {
-            std::cout << "Immediate unavailable, trying VSync\n";
             SDL_SetGPUSwapchainParameters(
                 device.get(),
                 window->getSdlWindow(),

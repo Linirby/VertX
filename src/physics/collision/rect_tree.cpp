@@ -245,7 +245,7 @@ RectTree::refitUpward(uint32_t idx) noexcept
 {
     while (idx != NULL_NODE) {
         idx = balance(idx);
-        // assert(!isLeaf(idx));
+        assert(!isLeaf(idx));
 
         const uint32_t child_a = nodes[idx].child_a;
         const uint32_t child_b = nodes[idx].child_b;
