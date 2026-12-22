@@ -73,10 +73,9 @@ detectTouchingSides(
     const CircleShape& static_circle
 ) noexcept
 {
-    constexpr float touch_epsilon = 1e-3f;
     Vec2 diff = mover_circle.center - static_circle.center;
     float dist_sq = diff.dot(diff);
-    float max_dist = mover_circle.radius + static_circle.radius + touch_epsilon;
+    float max_dist = mover_circle.radius + static_circle.radius + TOUCH_EPSILON;
     if (dist_sq > 0.0f && dist_sq <= max_dist * max_dist)
         return sideInDirection(-diff);
     return BlockedSide::NONE;

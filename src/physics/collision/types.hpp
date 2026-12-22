@@ -15,6 +15,8 @@
 
 namespace lili::detail {
 
+constexpr float TOUCH_EPSILON = 1e-3f;
+
 using ColliderShape = std::variant<RectShape, CircleShape>;
 using ColliderRef = std::variant<const cRectCollider*, const cCircleCollider*>;
 

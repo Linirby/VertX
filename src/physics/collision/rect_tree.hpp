@@ -68,6 +68,12 @@ public:
         }
     }
 
+    void
+    setObjectIdx(uint32_t leaf_idx, uint32_t object_idx)
+    {
+        nodes[leaf_idx].object_idx = object_idx;
+    }
+
     [[nodiscard]] bool
     isLeaf(uint32_t idx) const noexcept
     {

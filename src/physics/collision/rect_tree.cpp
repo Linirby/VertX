@@ -135,10 +135,11 @@ RectTree::remove(uint32_t leaf_idx)
                                  : nodes[parent].child_a;
 
     if (grandparent != NULL_NODE) {
-        if (nodes[grandparent].child_a == parent)
+        if (nodes[grandparent].child_a == parent) {
             nodes[grandparent].child_a = sibling;
-        else
+        } else {
             nodes[grandparent].child_b = sibling;
+        }
         nodes[sibling].parent_idx = grandparent;
     } else {
         root = sibling;
@@ -151,8 +152,9 @@ RectTree::remove(uint32_t leaf_idx)
     nodes[leaf_idx] = RectNode{};
     free_slots.push_back(leaf_idx);
 
-    if (grandparent != NULL_NODE)
+    if (grandparent != NULL_NODE) {
         refitUpward(grandparent);
+    }
 }
 
 bool
@@ -164,9 +166,8 @@ RectTree::update(uint32_t leaf_idx, RectShape new_rect)
     if (fat_margin > 0.0f) {
         if (contains(current_rect, new_rect))
             return false;
-    } else if (exactMatch(current_rect, new_rect)) {
+    } else if (exactMatch(current_rect, new_rect))
         return false;
-    }
 
     const uint32_t object_idx = nodes[leaf_idx].object_idx;
     remove(leaf_idx);

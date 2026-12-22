@@ -1,4 +1,5 @@
 #include "physics/collision/narrowphase/narrowphase_rect.hpp"
+#include "physics/collision/types.hpp"
 
 namespace lili::detail {
 
@@ -53,24 +54,23 @@ computeOverlap(const RectShape& box_a, const RectShape& box_b) noexcept
 uint8_t
 detectTouchingSides(const RectShape& mover_box, const RectShape& wall) noexcept
 {
-    constexpr float touch_epsilon = 1e-3f;
     uint8_t blocked = BlockedSide::NONE;
 
-    bool overlaps_y = mover_box.min.y < wall.max.y - touch_epsilon &&
-                      mover_box.max.y > wall.min.y + touch_epsilon;
+    bool overlaps_y = mover_box.min.y < wall.max.y - TOUCH_EPSILON &&
+                      mover_box.max.y > wall.min.y + TOUCH_EPSILON;
     if (overlaps_y) {
-        if (std::abs(mover_box.max.x - wall.min.x) <= touch_epsilon)
+        if (std::abs(mover_box.max.x - wall.min.x) <= TOUCH_EPSILON)
             blocked |= BlockedSide::RIGHT;
-        if (std::abs(mover_box.min.x - wall.max.x) <= touch_epsilon)
+        if (std::abs(mover_box.min.x - wall.max.x) <= TOUCH_EPSILON)
             blocked |= BlockedSide::LEFT;
     }
 
-    bool overlaps_x = mover_box.min.x < wall.max.x - touch_epsilon &&
-                      mover_box.max.x > wall.min.x + touch_epsilon;
+    bool overlaps_x = mover_box.min.x < wall.max.x - TOUCH_EPSILON &&
+                      mover_box.max.x > wall.min.x + TOUCH_EPSILON;
     if (overlaps_x) {
-        if (std::abs(mover_box.max.y - wall.min.y) <= touch_epsilon)
+        if (std::abs(mover_box.max.y - wall.min.y) <= TOUCH_EPSILON)
             blocked |= BlockedSide::BOTTOM;
-        if (std::abs(mover_box.min.y - wall.max.y) <= touch_epsilon)
+        if (std::abs(mover_box.min.y - wall.max.y) <= TOUCH_EPSILON)
             blocked |= BlockedSide::TOP;
     }
 

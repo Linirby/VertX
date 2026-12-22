@@ -133,14 +133,13 @@ detectTouchingSides(
     const RectShape& wall
 ) noexcept
 {
-    constexpr float touch_epsilon = 1e-3f;
     Vec2 closest(
         std::clamp(mover_circle.center.x, wall.min.x, wall.max.x),
         std::clamp(mover_circle.center.y, wall.min.y, wall.max.y)
     );
     Vec2 diff = mover_circle.center - closest;
     float dist_sq = diff.dot(diff);
-    float max_dist = mover_circle.radius + touch_epsilon;
+    float max_dist = mover_circle.radius + TOUCH_EPSILON;
     if (dist_sq > 0.0f && dist_sq <= max_dist * max_dist)
         return sideInDirection(-diff);
     return BlockedSide::NONE;
@@ -152,14 +151,13 @@ detectTouchingSides(
     const CircleShape& static_circle
 ) noexcept
 {
-    constexpr float touch_epsilon = 1e-3f;
     Vec2 closest(
         std::clamp(static_circle.center.x, mover_box.min.x, mover_box.max.x),
         std::clamp(static_circle.center.y, mover_box.min.y, mover_box.max.y)
     );
     Vec2 diff = static_circle.center - closest;
     float dist_sq = diff.dot(diff);
-    float max_dist = static_circle.radius + touch_epsilon;
+    float max_dist = static_circle.radius + TOUCH_EPSILON;
     if (dist_sq > 0.0f && dist_sq <= max_dist * max_dist)
         return sideInDirection(diff);
     return BlockedSide::NONE;
