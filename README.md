@@ -70,7 +70,7 @@ public:
             "cat", "assets/textures/cat.png", getRenderer()->getDevice()
         );
 
-        auto& registry = getECSRegistry();
+        auto& registry = getECSWorld();
 
         // Create a sprite entity with UI anchor & pivot positioning
         lili::Entity sprite = lili::createSprite(registry, cat_tex);

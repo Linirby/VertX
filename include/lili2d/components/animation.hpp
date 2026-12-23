@@ -11,7 +11,7 @@ struct cAnimation
     float frame_time = 0.1f;    ///< Duration of each frame in seconds.
     float frame_timer = 0.0f;   ///< Elapsed time on the current frame.
     uint32_t current_frame = 0; ///< Active frame index in the animation.
-    uint16_t animation_id =
+    uint32_t animation_id =
         0; ///< Registered animation ID in AnimationRegistry.
 };
 

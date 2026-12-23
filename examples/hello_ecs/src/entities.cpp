@@ -9,7 +9,7 @@ namespace entities {
 
 Entity
 spawnBall(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Renderer* renderer,
     Vec2 pos,
     Vec2 vel,

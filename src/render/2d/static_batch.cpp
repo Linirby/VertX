@@ -14,7 +14,7 @@ StaticBatch::StaticBatch(Renderer* renderer, Texture* texture)
 
 void
 StaticBatch::addSprite(
-    const SliceUV& slice,
+    const Slice& slice,
     Vec2 pos,
     Vec2 scale,
     float rotation,
@@ -104,7 +104,7 @@ StaticBatch::bake(const MeshData& data)
 }
 
 void
-StaticBatch::draw(float layer, RenderLayer render_pass)
+StaticBatch::draw(float layer, RenderPass render_pass)
 {
     if (!mesh_data.vertices.empty())
         bake();

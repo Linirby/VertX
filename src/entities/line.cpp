@@ -9,7 +9,7 @@
 namespace lili {
 
 [[nodiscard]] Entity
-createLine(ECSRegistry& registry, const LineParameters& params)
+createLine(ECSWorld& registry, const LineParameters& params)
 {
     Entity entity = registry.createEntity();
 

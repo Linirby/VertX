@@ -10,14 +10,14 @@ using namespace lili;
 MainScene::MainScene()
   : Scene("MainMenu")
 {
-    ECSRegistry& ecs_reg = *getECSRegistry();
+    ECSWorld& ecs_reg = *getECSWorld();
 
     text = createText(
         ecs_reg,
         "MainMenu Scene",
         {
             .transform{ .scale = { 3.0f, 3.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(
@@ -33,7 +33,7 @@ MainScene::MainScene()
         "J and L to change",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(

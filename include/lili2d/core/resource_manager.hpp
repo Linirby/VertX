@@ -8,8 +8,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <typeindex>
-#include <unordered_map>
 #include <vector>
 
 #include "lili2d/core/string_hash.hpp"

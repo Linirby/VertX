@@ -11,4 +11,3 @@
 #include "lili2d/geometry.hpp"   // IWYU pragma: export
 #include "lili2d/physics.hpp"    // IWYU pragma: export
 #include "lili2d/render.hpp"     // IWYU pragma: export
-#include "lili2d/world.hpp"      // IWYU pragma: export

@@ -53,7 +53,7 @@ public:
     /// @param tint The color tint for the vertices.
     void
     addSprite(
-        const SliceUV& slice,
+        const Slice& slice,
         Vec2 position,
         Vec2 scale,
         float rotation,
@@ -122,7 +122,7 @@ public:
     /// @param layer Draw layer depth for sorting.
     /// @param render_pass Render pass target (WORLD2D or UI).
     void
-    draw(float layer, RenderLayer render_pass);
+    draw(float layer, RenderPass render_pass);
 
     /// @brief Clears both GPU mesh and CPU staging data.
     void

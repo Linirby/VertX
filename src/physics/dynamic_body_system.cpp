@@ -10,7 +10,7 @@ namespace lili {
 
 void
 DynamicBodySystem::fixedUpdate(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     float dt,
     ThreadPool* thread_pool
 )

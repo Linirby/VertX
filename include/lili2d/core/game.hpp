@@ -10,7 +10,9 @@
 #include "lili2d/core/scene_manager.hpp"
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/core/window.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
+#include "lili2d/physics/collision_rules.hpp"
+#include "lili2d/physics/collision_system.hpp"
 #include "lili2d/render/2d/dynamic_batch.hpp"
 #include "lili2d/render/renderer.hpp"
 
@@ -121,20 +123,20 @@ public:
         return clock;
     }
 
-    /// @brief Gets a mutable reference to the global ECS registry.
-    /// @return Reference to the ECSRegistry.
-    [[nodiscard]] inline ECSRegistry&
-    getECSRegistry() noexcept
+    /// @brief Gets a mutable reference to the global ECS world.
+    /// @return Reference to the ECSWorld.
+    [[nodiscard]] inline ECSWorld&
+    getECSWorld() noexcept
     {
-        return *ecs_registry;
+        return *ecs_world;
     }
 
-    /// @brief Gets a const reference to the global ECS registry.
-    /// @return Const reference to the ECSRegistry.
-    [[nodiscard]] inline const ECSRegistry&
-    getECSRegistry() const noexcept
+    /// @brief Gets a const reference to the global ECS world.
+    /// @return Const reference to the ECSWorld.
+    [[nodiscard]] inline const ECSWorld&
+    getECSWorld() const noexcept
     {
-        return *ecs_registry;
+        return *ecs_world;
     }
 
     /// @brief Gets the scene manager.
@@ -143,6 +145,22 @@ public:
     getSceneManager() const noexcept
     {
         return scene_manager.get();
+    }
+
+    /// @brief Gets the collision rules.
+    /// @return Pointer to the CollisionRules.
+    [[nodiscard]] inline CollisionRules*
+    getCollisionRules() const noexcept
+    {
+        return collision_rules.get();
+    }
+
+    /// @brief Gets the collision system.
+    /// @return Pointer to the CollisionSystem.
+    [[nodiscard]] inline CollisionSystem*
+    getCollisionSystem() const noexcept
+    {
+        return collision_sys.get();
     }
 
     /// @brief Gets the TPS used in the game clock.
@@ -201,20 +219,22 @@ public:
     }
 
 private:
-    std::unique_ptr<Window> window;
-    std::unique_ptr<Renderer> renderer;
-    std::unique_ptr<ThreadPool> thread_pool;
-    std::unique_ptr<DynamicBatch> dynamic_batch;
-    std::unique_ptr<ECSRegistry> ecs_registry;
-    std::unique_ptr<SceneManager> scene_manager;
+    std::unique_ptr<Window> window = nullptr;
+    std::unique_ptr<Renderer> renderer = nullptr;
+    std::unique_ptr<ThreadPool> thread_pool = nullptr;
+    std::unique_ptr<DynamicBatch> dynamic_batch = nullptr;
+    std::unique_ptr<ECSWorld> ecs_world = nullptr;
+    std::unique_ptr<SceneManager> scene_manager = nullptr;
+    std::unique_ptr<CollisionRules> collision_rules = nullptr;
+    std::unique_ptr<CollisionSystem> collision_sys = nullptr;
     EngineConfig engine_config;
     Clock clock;
     bool running = false;
 
     void
-    updateSystems(ECSRegistry& ecs_registry, float dt);
+    updateSystems(ECSWorld& ecs_world, float dt);
     void
-    renderSystems(ECSRegistry& ecs_registry, float alpha);
+    renderSystems(ECSWorld& ecs_world, float alpha);
 };
 
 } // namespace lili

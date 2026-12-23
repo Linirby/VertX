@@ -6,12 +6,10 @@ add_library(lili_render OBJECT
     2d/static_batch.cpp
     2d/ui_layout_system.cpp
     common/animation.cpp
-    common/animation_registry.cpp
     common/animation_system.cpp
     common/atlas_map.cpp
     common/camera.cpp
     common/material.cpp
-    common/material_registry.cpp
     common/unit_mesh.cpp
     gpu/gpu_mesh.cpp
     gpu/main_graphics_pipeline.cpp
@@ -32,6 +30,7 @@ target_include_directories(lili_render
 
 target_link_libraries(lili_render PUBLIC
     lili_core
+    lili_geometry
     SDL3::SDL3
     SDL3_image::SDL3_image
     SDL3_shadercross::SDL3_shadercross

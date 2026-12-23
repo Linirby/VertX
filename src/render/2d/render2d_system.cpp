@@ -8,8 +8,8 @@
 #include "lili2d/components/text.hpp"
 #include "lili2d/components/transform.hpp"
 #include "lili2d/core/string_arena.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
 #include "lili2d/ecs/ecs_view.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/entity.hpp"
 #include "lili2d/geometry/vec2.hpp"
 #include "lili2d/render/2d/bitmap_font.hpp"
@@ -25,7 +25,7 @@ namespace lili {
 
 void
 Render2DSystem::render(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     DynamicBatch& batch,
     Texture* the_white_pixel,
     BitmapFont* default_font,
@@ -48,7 +48,7 @@ Render2DSystem::render(
     pushTexts(registry, default_font);
 
     current_layer = std::numeric_limits<float>::lowest();
-    current_render_pass = RenderLayer::UNDEFINE;
+    current_render_pass = RenderPass::UNDEFINE;
     current_material_id = 0;
     current_texture = nullptr;
 
@@ -74,7 +74,7 @@ Render2DSystem::render(
                 render_pos = item.prev_pos.lerp(item.pos, alpha);
             if (item.type == DrawType::SPRITE)
                 batch.addSprite(
-                    SliceUV{
+                    Slice{
                         .texture = item.texture,
                         .u_min = item.nature.sprite.u_min,
                         .v_min = item.nature.sprite.v_min,
@@ -135,7 +135,7 @@ Render2DSystem::render(
 }
 
 void
-Render2DSystem::pushSprites(ECSRegistry& registry)
+Render2DSystem::pushSprites(ECSWorld& registry)
 {
     auto view = registry.view<cRender2D, cTransform, cSprite>();
 
@@ -175,7 +175,7 @@ Render2DSystem::pushSprites(ECSRegistry& registry)
 }
 
 void
-Render2DSystem::pushRects(ECSRegistry& registry, Texture* the_white_pixel)
+Render2DSystem::pushRects(ECSWorld& registry, Texture* the_white_pixel)
 {
     auto rect_view = registry.view<cRender2D, cTransform, cRect>();
 
@@ -214,7 +214,7 @@ Render2DSystem::pushRects(ECSRegistry& registry, Texture* the_white_pixel)
 }
 
 void
-Render2DSystem::pushCircles(ECSRegistry& registry, Texture* the_white_pixel)
+Render2DSystem::pushCircles(ECSWorld& registry, Texture* the_white_pixel)
 {
     auto circle_view = registry.view<cRender2D, cTransform, cCircle>();
 
@@ -255,7 +255,7 @@ Render2DSystem::pushCircles(ECSRegistry& registry, Texture* the_white_pixel)
 }
 
 void
-Render2DSystem::pushLines(ECSRegistry& registry, Texture* the_white_pixel)
+Render2DSystem::pushLines(ECSWorld& registry, Texture* the_white_pixel)
 {
     auto line_view = registry.view<cRender2D, cTransform, cLine>();
 
@@ -293,7 +293,7 @@ Render2DSystem::pushLines(ECSRegistry& registry, Texture* the_white_pixel)
 }
 
 void
-Render2DSystem::pushTexts(ECSRegistry& registry, BitmapFont* default_font)
+Render2DSystem::pushTexts(ECSWorld& registry, BitmapFont* default_font)
 {
     auto text_view = registry.view<cRender2D, cTransform, cText>();
 

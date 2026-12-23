@@ -12,7 +12,7 @@ namespace lili {
 
 void
 UILayoutSystem::updateEntity(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Entity entity,
     cUILayout& layout,
     cRender2D& render2d,
@@ -56,7 +56,7 @@ UILayoutSystem::updateEntity(
 
 void
 UILayoutSystem::update(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Vec2 viewport_size,
     ThreadPool* thread_pool,
     BitmapFont* default_font

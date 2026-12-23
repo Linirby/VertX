@@ -1,8 +1,8 @@
 #include "game.hpp"
+#include "nbody_system.hpp"
 
-#include <iostream>
-#include <lili2d/components/box_collider.hpp>
 #include <lili2d/components/dynamic_body.hpp>
+#include <lili2d/components/rect_collider.hpp>
 #include <lili2d/components/render2d.hpp>
 #include <lili2d/components/text.hpp>
 #include <lili2d/components/transform.hpp>
@@ -11,13 +11,12 @@
 #include <lili2d/core/action_map.hpp>
 #include <lili2d/core/engine_config.hpp>
 #include <lili2d/core/game.hpp>
-#include <lili2d/ecs/ecs_registry.hpp>
 #include <lili2d/ecs/ecs_view.hpp>
+#include <lili2d/ecs/ecs_world.hpp>
 #include <lili2d/ecs/entity.hpp>
 #include <lili2d/entities/sprite.hpp>
 #include <lili2d/entities/text.hpp>
 #include <lili2d/geometry/vec2.hpp>
-#include <lili2d/physics/aabb_collider.hpp>
 #include <lili2d/render/gpu/pass_types.hpp>
 #include <random>
 #include <string>
@@ -54,7 +53,7 @@ App::onInit()
     action_map.add("Zoom", { Key::I });
     action_map.add("Dezoom", { Key::K });
 
-    ECSRegistry& ecs_reg = getECSRegistry();
+    ECSWorld& ecs_reg = getECSWorld();
     intruction_text = createText(
         ecs_reg,
         "CAMERA Controls\n"
@@ -66,7 +65,7 @@ App::onInit()
         "  M:       Toggle multithreading",
         {
             .transform = { .scale = lili::Vec2(3.0f, 3.0f) },
-            .render2d = { .render_pass = lili::RenderLayer::UI },
+            .render2d = { .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(
@@ -83,7 +82,7 @@ App::onInit()
         "",
         {
             .transform = { .scale = lili::Vec2(3.0f, 3.0f) },
-            .render2d = { .render_pass = lili::RenderLayer::UI },
+            .render2d = { .render_pass = lili::RenderPass::UI },
             .text = { .capacity = 64 },
         }
     );
@@ -144,7 +143,7 @@ App::onUpdate(float dt)
         cam_zoom -= dt;
     cam.setZoom(cam_zoom);
 
-    auto& ecs_reg = getECSRegistry();
+    auto& ecs_reg = getECSWorld();
     auto& string_arena = ecs_reg.getStringArena();
     auto& text = ecs_reg.getComponent<cText>(info_text);
     string_arena.formatAt(
@@ -157,21 +156,29 @@ App::onUpdate(float dt)
 }
 
 void
+App::onFixedUpdate(float dt)
+{
+    Game::onFixedUpdate(dt);
+
+    NBodySystem::fixedUpdate(getECSWorld(), dt, getThreadPool());
+}
+
+void
 App::spawnRandomBall()
 {
     auto& gen = getRng();
     std::uniform_real_distribution<float> disPos(-1000.0f, 1000.0f);
-    std::uniform_real_distribution<float> disVel(-400.0f, 400.0f);
     std::uniform_real_distribution<float> disScale(0.4f, 1.2f);
     std::uniform_real_distribution<float> disColor(0.2f, 1.0f);
+    std::uniform_real_distribution<float> disVel(-10.0f, 10.0f);
 
     Vec2 pos = Vec2(disPos(gen), disPos(gen));
-    Vec2 vel = Vec2(disVel(gen), disVel(gen));
     float scale = disScale(gen);
     Vec4 color = Vec4(disColor(gen), disColor(gen), disColor(gen), 1.0f);
+    Vec2 vel = Vec2(disVel(gen), disVel(gen));
     float mass = disScale(gen);
 
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
     Entity ent = createSprite(
         registry,
         getRenderer(),
@@ -187,15 +194,13 @@ App::spawnRandomBall()
             },
         }
     );
-    auto render_size = registry.getComponent<cRender2D>(ent).size;
     registry.addComponents(
         ent,
         cVelocity{ vel.x, vel.y },
         cDynamicBody{
             .damping = { 0.0f, 0.0f },
             .mass = mass,
-        },
-        cBoxCollider{ .size = render_size }
+        }
     );
     spawned_entities.push_back(ent);
 }
@@ -211,7 +216,7 @@ App::destroyRandomBall()
     size_t index = dis(gen);
     Entity ent = spawned_entities[index];
 
-    getECSRegistry().destroyEntity(ent);
+    getECSWorld().destroyEntity(ent);
     spawned_entities.erase(spawned_entities.begin() + index);
 }
 

@@ -1,9 +1,10 @@
 # Notes
 
+- Read more about Dynamic AABB Tree method
+- Create Tree class/struct and Node struct
+
 ## KEEP FOR LATER
 
-- Build new TileMap2D system, the last was based on an old 3d project, and it was
-  spaghetti code.
 - Simplify process to create an Animation (now: load atlas -> slice -> register)
 - GPUMesh::transferToGpu() -> replace every frame allocation, by a persistent buffer
   for the transfer buffer.
@@ -27,7 +28,7 @@
   copying frame and uniform vectors on registration.
 - ResourceManager / AssetManager / AssetRegistry -> take `string_view` keys/scopes
   (zero-alloc cache hits) and `span<const string_view>` for multi-file loads.
-- ComponentPool / ECSRegistry / StringArena / ActionMap -> return `std::span`
+- ComponentPool / ECSWorld / StringArena / ActionMap -> return `std::span`
   instead of mutable `vector&` or static empty vectors (protects invariants).
 - Texture / BitmapFont / Material / GPUMesh -> replace raw `(ptr, len)` and
   `void*+size` APIs with `std::span` (e.g. `span<const std::byte>`).
@@ -43,8 +44,6 @@
   `SDL_events.h` from `event.hpp` and make event getters type-safe.
 - Core enums (`Key`, `EventType`, `EaseType`, etc.) -> add explicit underlying
   types (`uint8_t`/`uint16_t`) and use `using enum` in large switches.
-- RaycastResult / Tile -> remove redundant `= default` ctors to restore C++20
-  aggregates (designated initializers); consider `std::optional<RaycastHit>`.
 - CircleShape::contains() / AABB2 / CircleCollider / Mat3 / Mat4 / Camera /
   UILayoutSystem -> mark pure math/collision helpers `constexpr` (drop `sqrt`).
 - Point2 / Point3 -> use `operator<=> = default`; use `operator== = default` on

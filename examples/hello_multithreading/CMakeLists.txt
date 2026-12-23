@@ -12,8 +12,9 @@ find_package(
 )
 
 add_executable(hello_multithreading
-    src/main.cpp
     src/game.cpp
+    src/main.cpp
+    src/nbody_system.cpp
 )
 target_link_libraries(hello_multithreading PRIVATE lili::Lili2D)
 

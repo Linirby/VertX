@@ -1,7 +1,7 @@
 #pragma once
 
 #include "lili2d/core/event.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include <memory>
 #include <vector>
 
@@ -18,7 +18,7 @@ public:
     explicit Scene(const std::string& name)
       : name(name)
     {
-        ecs_registry = std::make_unique<ECSRegistry>();
+        ecs_world = std::make_unique<ECSWorld>();
     }
     /// @brief Virtual destructor.
     virtual ~Scene() = default;
@@ -96,10 +96,10 @@ public:
     }
     /// @brief Gets the ecs registry of the scene.
     /// @return The ecs registry,
-    [[nodiscard]] inline ECSRegistry*
-    getECSRegistry() const noexcept
+    [[nodiscard]] inline ECSWorld*
+    getECSWorld() const noexcept
     {
-        return ecs_registry.get();
+        return ecs_world.get();
     }
     /// @brief Gets the parent scene manager.
     /// @return The manager.
@@ -113,7 +113,7 @@ protected:
     /// @brief Name identifier of the scene.
     std::string name;
     /// @brief The registry for scene's ECS
-    std::unique_ptr<ECSRegistry> ecs_registry;
+    std::unique_ptr<ECSWorld> ecs_world;
 
     /// @brief Pointer to managing SceneManager.
     SceneManager* manager = nullptr;

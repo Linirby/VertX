@@ -88,8 +88,6 @@ public:
         return *ptr;
     }
 
-    // --- Static Convenience API ---
-
     /// @brief Loads or retrieves a texture by key.
     /// @param key Unique key.
     /// @param path Image file path.

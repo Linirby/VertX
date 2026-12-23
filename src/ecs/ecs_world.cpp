@@ -1,9 +1,9 @@
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 
 namespace lili {
 
 Entity
-ECSRegistry::createEntity()
+ECSWorld::createEntity()
 {
     if (!free_ids.empty()) {
         uint32_t new_id = free_ids.back();
@@ -17,7 +17,7 @@ ECSRegistry::createEntity()
 }
 
 void
-ECSRegistry::destroyEntity(Entity entity)
+ECSWorld::destroyEntity(Entity entity)
 {
     if (!isValid(entity))
         return;

@@ -84,12 +84,11 @@ private:
 
     int width = 0;
     int height = 0;
-    std::unique_ptr<SDL_GPUTexture, SDLGPUTextureDeleter> texture;
-    std::unique_ptr<SDL_GPUSampler, SDLGPUSamplerDeleter> sampler;
+    std::unique_ptr<SDL_GPUTexture, SDLGPUTextureDeleter> texture = nullptr;
+    std::unique_ptr<SDL_GPUSampler, SDLGPUSamplerDeleter> sampler = nullptr;
 
     void
     initFromSurface(SDL_Surface* surface);
-
     void
     transferToGpu(SDL_Surface* surface);
 };

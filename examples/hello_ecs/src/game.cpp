@@ -75,7 +75,7 @@ App::onUpdate(float dt)
         { window->getWidth() / 2.0f, window->getHeight() / 2.0f }
     );
     systems::updateMovement(
-        getECSRegistry(),
+        getECSWorld(),
         dt,
         static_cast<float>(window->getWidth()),
         static_cast<float>(window->getHeight())
@@ -103,7 +103,7 @@ App::spawnRandomBall()
     Vec4 color(disColor(gen), disColor(gen), disColor(gen), 1.0f);
 
     Entity ent = entities::spawnBall(
-        getECSRegistry(), getRenderer(), pos, vel, color, scale
+        getECSWorld(), getRenderer(), pos, vel, color, scale
     );
     spawned_entities.push_back(ent);
 }
@@ -119,7 +119,7 @@ App::destroyRandomBall()
     size_t index = dis(gen);
     Entity ent = spawned_entities[index];
 
-    getECSRegistry().destroyEntity(ent);
+    getECSWorld().destroyEntity(ent);
     spawned_entities.erase(spawned_entities.begin() + index);
 }
 
@@ -134,7 +134,7 @@ App::toggleRandomBallVelocity()
     size_t index = dis(gen);
     Entity ent = spawned_entities[index];
 
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
     if (registry.hasComponent<VelocityComponent>(ent))
         registry.removeComponent<VelocityComponent>(ent);
     else {

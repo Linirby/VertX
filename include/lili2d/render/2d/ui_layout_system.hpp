@@ -4,7 +4,7 @@
 #include "lili2d/components/transform.hpp"
 #include "lili2d/components/ui_layout.hpp"
 #include "lili2d/core/thread_pool.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
 #include "lili2d/ecs/system.hpp"
 #include "lili2d/geometry/vec2.hpp"
 
@@ -55,7 +55,7 @@ public:
     /// @param dt Delta time (unused).
     void
     updateEntity(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         Entity entity,
         cUILayout& layout,
         cRender2D& render2d,
@@ -71,7 +71,7 @@ public:
     /// @param default_font Optional fallback font for text measurement.
     static void
     update(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         Vec2 viewport_size,
         ThreadPool* thread_pool = nullptr,
         BitmapFont* default_font = nullptr

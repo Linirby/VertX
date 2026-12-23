@@ -8,7 +8,8 @@
 #include "lili2d/core/scene_manager.hpp"
 #include "lili2d/core/thread_pool.hpp"
 #include "lili2d/core/window.hpp"
-#include "lili2d/ecs/ecs_registry.hpp"
+#include "lili2d/ecs/ecs_world.hpp"
+#include "lili2d/physics/collision_rules.hpp"
 #include "lili2d/physics/collision_system.hpp"
 #include "lili2d/physics/dynamic_body_system.hpp"
 #include "lili2d/physics/movement_system.hpp"
@@ -47,8 +48,10 @@ Game::Game(
     thread_pool = std::make_unique<ThreadPool>(engine_config);
     dynamic_batch =
         std::make_unique<lili::DynamicBatch>(getRenderer(), nullptr);
-    ecs_registry = std::make_unique<ECSRegistry>();
+    ecs_world = std::make_unique<ECSWorld>();
     scene_manager = std::make_unique<SceneManager>();
+    collision_rules = std::make_unique<CollisionRules>();
+    collision_sys = std::make_unique<CollisionSystem>(8.0f);
 }
 
 Game::~Game()
@@ -137,15 +140,15 @@ Game::onEvent(const Event& event)
 }
 
 void
-Game::updateSystems(ECSRegistry& ecs_registry, float dt)
+Game::updateSystems(ECSWorld& ecs_world, float dt)
 {
     UILayoutSystem::update(
-        ecs_registry,
+        ecs_world,
         window->getSize(),
         thread_pool.get(),
         renderer->getDefaultFont()
     );
-    AnimationSystem::update(ecs_registry, dt, thread_pool.get());
+    AnimationSystem::update(ecs_world, dt, thread_pool.get());
 }
 
 void
@@ -157,10 +160,10 @@ Game::onUpdate(float dt)
     ActionMap::get().update();
 
     if (auto* scene = scene_manager->current())
-        if (auto* scene_ecs_reg = scene->getECSRegistry())
+        if (auto* scene_ecs_reg = scene->getECSWorld())
             updateSystems(*scene_ecs_reg, dt);
 
-    updateSystems(*ecs_registry, dt);
+    updateSystems(*ecs_world, dt);
 }
 
 void
@@ -169,16 +172,16 @@ Game::onFixedUpdate(float dt)
     if (!scene_manager->empty())
         scene_manager->fixedUpdate(dt);
 
-    DynamicBodySystem::fixedUpdate(*ecs_registry, dt, thread_pool.get());
-    CollisionSystem::fixedUpdate(*ecs_registry, dt);
-    MovementSystem::fixedUpdate(*ecs_registry, dt, thread_pool.get());
+    DynamicBodySystem::fixedUpdate(*ecs_world, dt, thread_pool.get());
+    collision_sys->fixedUpdate(*ecs_world, dt, collision_rules.get());
+    MovementSystem::fixedUpdate(*ecs_world, dt, thread_pool.get());
 }
 
 void
-Game::renderSystems(ECSRegistry& ecs_registry, float alpha)
+Game::renderSystems(ECSWorld& ecs_world, float alpha)
 {
     Render2DSystem::render(
-        ecs_registry,
+        ecs_world,
         *dynamic_batch,
         renderer->getTheWhitePixel(),
         renderer->getDefaultFont(),
@@ -193,10 +196,10 @@ Game::onRender(float alpha)
         scene_manager->render(alpha);
 
     if (auto* scene = scene_manager->current())
-        if (auto* scene_registry = scene->getECSRegistry())
+        if (auto* scene_registry = scene->getECSWorld())
             renderSystems(*scene_registry, alpha);
 
-    renderSystems(*ecs_registry, alpha);
+    renderSystems(*ecs_world, alpha);
 }
 
 } // namespace lili

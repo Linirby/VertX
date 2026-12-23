@@ -9,7 +9,7 @@ using namespace lili;
 App::App()
   : Game("hello_shapes - Lili2D", 500, 350)
 {
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
 
     thin_line = createLine(
         registry,
@@ -99,7 +99,7 @@ App::toggleHollow()
 {
     hollow_active = !hollow_active;
 
-    ECSRegistry& reg = getECSRegistry();
+    ECSWorld& reg = getECSWorld();
     reg.getComponent<cRect>(rect).hollow = hollow_active;
     reg.getComponent<cCircle>(clean_circle).hollow = hollow_active;
     reg.getComponent<cCircle>(low_poly_circle).hollow = hollow_active;

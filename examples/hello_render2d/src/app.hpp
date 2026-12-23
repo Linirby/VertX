@@ -17,13 +17,13 @@ private:
 
     void
     addBaguette(
-        lili::ECSRegistry& registry,
+        lili::ECSWorld& registry,
         lili::Renderer* renderer,
         lili::Vec2 pos
     );
     void
     addRect(
-        lili::ECSRegistry& registry,
+        lili::ECSWorld& registry,
         lili::Vec2 pos,
         lili::Vec2 size,
         lili::Vec4 color,
@@ -32,7 +32,7 @@ private:
     );
     void
     addCircle(
-        lili::ECSRegistry& registry,
+        lili::ECSWorld& registry,
         lili::Vec2 pos,
         float radius,
         lili::Vec4 color,
@@ -41,14 +41,14 @@ private:
     );
     void
     addLine(
-        lili::ECSRegistry& registry,
+        lili::ECSWorld& registry,
         lili::Vec2 start_pos,
         lili::Vec2 end_pos,
         float thickness,
         lili::Vec4 color
     );
     void
-    popLast(lili::ECSRegistry& registry);
+    popLast(lili::ECSWorld& registry);
 
     void
     onInit() override;

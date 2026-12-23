@@ -2,7 +2,7 @@
 
 namespace lili {
 
-class ECSRegistry;
+class ECSWorld;
 class ThreadPool;
 
 /// @brief Physics system that turns forces, impulses, and damping into
@@ -17,7 +17,7 @@ public:
     /// @param thread_pool Optional thread pool to run updates in parallel.
     static void
     fixedUpdate(
-        ECSRegistry& registry,
+        ECSWorld& registry,
         float dt,
         ThreadPool* thread_pool = nullptr
     );

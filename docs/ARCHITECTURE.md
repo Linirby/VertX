@@ -77,7 +77,7 @@ q.pop();
 
 ## 3. Entity Component System (ECS)
 
-Lili2D implements an Entity Component System (`lili::ECSRegistry`) designed around contiguous memory layouts and data-oriented design (DOD).
+Lili2D implements an Entity Component System (`lili::ECSWorld`) designed around contiguous memory layouts and data-oriented design (DOD).
 
 ### Contiguous Memory Allocation (`ComponentPool<T>`)
 
@@ -125,7 +125,7 @@ for (auto&& [entity, pos, vel, render] : registry.view<Position, Velocity, Rende
 Modifying ECS state (spawning/destroying entities, attaching components) during multithreaded execution creates data races. Lili2D provides `lili::CommandBuffer`:
 
 1. Worker threads query components concurrently and enqueue mutations to thread-safe queues.
-2. At frame tick completion, the main thread flushes `CommandBuffer` into `ECSRegistry`, guaranteeing lock-free system updates.
+2. At frame tick completion, the main thread flushes `CommandBuffer` into `ECSWorld`, guaranteeing lock-free system updates.
 
 ---
 
@@ -243,19 +243,21 @@ Lili2D provides lightweight spatial primitive colliders for 2D gameplay physics,
 
 ### Collision Primitives & Math
 
-- **`AABB2` / `AABB3`**: Axis-Aligned Bounding Boxes with `min` and `max` vectors for broad-phase bounding hierarchies and hitboxes.
-- **`CircleCollider`**: Precise circle-to-circle, circle-to-box, and circle-to-line segment collision solver.
+- **`RectShape`** (`include/lili2d/geometry/rect_shape.hpp`): POD axis-aligned 2D bounding rectangle (`min`, `max`) with free-function helpers (`getRectShape`, `intersect`, `overlaps`, `contains`).
+- **`CircleShape`** (`include/lili2d/geometry/circle_shape.hpp`): POD 2D circle (`center`, `radius`) with free-function helpers (`getCircleShape`, `intersect`, `overlaps`, `contains`).
+- **`LineShape`** (`include/lili2d/geometry/line_shape.hpp`): POD 2D line segment (`start`, `end`) with free-function helpers (`intersect`, `overlaps`, `contains`).
 
 ```cpp
-// Circle-to-AABB clamp narrow-phase intersection
-Vec2 closest = { std::clamp(circle.center.x, aabb.min.x, aabb.max.x),
-                 std::clamp(circle.center.y, aabb.min.y, aabb.max.y) };
-bool hit = (circle.center - closest).lengthSquared() <= (circle.radius * circle.radius);
+// Circle-to-Rect clamp narrow-phase intersection
+Vec2 closest = { std::clamp(circle.center.x, rect.min.x, rect.max.x),
+                 std::clamp(circle.center.y, rect.min.y, rect.max.y) };
+Vec2 diff = circle.center - closest;
+bool hit = diff.dot(diff) <= (circle.radius * circle.radius);
 ```
 
 ### Debug & Primitive Visualization via ECS
 
-Colliders expose a `.getShape()` method returning geometric primitives (`RectShape`, `CircleShape`), which can be visualized or synchronized with ECS primitive entities (`cRect`, `cCircle`, `cLine`) created via `createRect`, `createCircle`, and `createLine`.
+World-space geometry shapes (`RectShape`, `CircleShape`, `LineShape`) remain decoupled from ECS collider components (`cRectCollider`, `cCircleCollider`) and renderable ECS primitive entities (`cRect`, `cCircle`, `cLine`) created via `createRect`, `createCircle`, and `createLine`.
 
 ---
 
@@ -276,7 +278,7 @@ Sorted items are appended via `BatchHelper` into a `DynamicBatch`, merging sprit
 
 ### Zero-Allocation Text Storage (`StringArena`)
 
-To keep `cText` trivially copyable and cache-friendly inside ECS pools without heap-allocating `std::string` per entity, `ECSRegistry` owns a contiguous `StringArena` (`std::vector<char>`) with free-list block reuse (`FreeSpace`). `cText` stores only a `uint32_t offset` and `uint32_t length` into the arena.
+To keep `cText` trivially copyable and cache-friendly inside ECS pools without heap-allocating `std::string` per entity, `ECSWorld` owns a contiguous `StringArena` (`std::vector<char>`) with free-list block reuse (`FreeSpace`). `cText` stores only a `uint32_t offset` and `uint32_t length` into the arena.
 
 ### GPU Idle Synchronization & Deleter Protections
 
@@ -305,12 +307,12 @@ graph LR
 Lili2D utilizes SDL3 GPU's uniform push model rather than allocating persistent descriptor uniform buffers per draw call, managed centrally via `lili::MaterialRegistry`:
 
 - **Vertex Slot 0 (Engine Uniforms)**: MVP matrix (3x4 columns), tint color (`Vec4`), UV bounds (`Vec4`), render layer, and elapsed engine time.
-- **Vertex Slot 1 & Fragment Slot 0 (Custom User Uniforms)**: Arbitrary user-defined structs pushed into the command buffer stream via `Material::setVertexUniforms(data)` and `Material::setFragmentUniforms(data)`. Entities reference materials by lightweight `uint16_t material_id` handles stored on `cRender2D`.
+- **Vertex Slot 1 & Fragment Slot 0 (Custom User Uniforms)**: Arbitrary user-defined structs pushed into the command buffer stream via `Material::setVertexUniforms(data)` and `Material::setFragmentUniforms(data)`. Entities reference materials by lightweight `uint32_t material_id` handles stored on `cRender2D`.
 
 ```cpp
 struct WaveUniforms { float time, amplitude, frequency, speed; };
-uint16_t mat_id = MaterialRegistry::get().createMaterial("wave", pipeline);
-MaterialRegistry::get().getMaterial(mat_id)->setFragmentUniforms(
+uint16_t mat_id = MaterialRegistry::getInstance().createMaterial("wave", pipeline);
+MaterialRegistry::getInstance().get(mat_id)->setFragmentUniforms(
     WaveUniforms{ clock.getTime(), 0.2f, 30.0f, 5.0f }
 );
 ```
@@ -363,18 +365,18 @@ Lili2D adheres to modern C++20 practices across all engine subsystems, focusing 
 
 ### Guidelines Overview
 
-- **Pass-by-Value (<= 16B PODs)**: Small types (`Vec2`, `Vec3`, `Vec4`, `Point2/3`, `RectShape`, `CircleShape`, `Entity`) are passed by value to avoid pointer indirection and keep values in CPU registers.
-- **Targeted Header Inlining**: Hot per-frame math functions, geometry utilities, and fast property accessors are inlined in headers. Heavy subsystems remain separated in `.cpp` files to keep compile times fast.
-- **`constexpr` Constructors**: Primitives (`VecN`, `PointN`, `RectShape`, `CircleShape`, `CircleCollider`) and `Clock` use `constexpr` constructors for compile-time validation and static constant baking.
+- **Pass-by-Value (<= 16B PODs)**: Small types (`Vec2`, `Vec3`, `Vec4`, `Point2/3`, `RectShape`, `CircleShape`, `LineShape`, `Entity`) are passed by value to avoid pointer indirection and keep values in CPU registers.
+- **Targeted Header Inlining**: Hot per-frame math functions, geometry utilities, and fast property accessors are inlined in headers. Shape query helpers (`rect_shape.cpp`, `circle_shape.cpp`, `line_shape.cpp`) and heavy subsystems remain separated in `.cpp` files to keep compile times fast.
+- **POD Geometry & `constexpr` Primitives**: Geometry shapes (`RectShape`, `CircleShape`, `LineShape`) are trivially copyable POD aggregates supporting aggregate initialization, while math primitives (`VecN`, `PointN`) and `Clock` use `constexpr` constructors for compile-time validation.
 - **`[[nodiscard]]` Safety Enforcement**: Input queries (`Keyboard::justPressed`), time stepping (`Clock::step()`), and math transforms use `[[nodiscard]]` to prevent ignored results.
 - **`noexcept` Move Semantics**: Resource holders (`GPUMesh`, `Shader`, `Texture`, `Window`, `Pipeline`) provide `noexcept` move operations, enabling efficient vector reallocations.
 
 ### Concrete Code Contracts
 
 ```cpp
-// 1. Compile-time validation of geometry & collision invariants
-constexpr CircleCollider collider{Vec2{0.0f, 0.0f}, 15.0f};
-static_assert(collider.contains(Vec2{5.0f, 5.0f}), "Collision math must be valid at compile-time!");
+// 1. Aggregate POD initialization for geometry primitives
+constexpr CircleShape circle{ Vec2{ 0.0f, 0.0f }, 15.0f };
+bool hit = contains(circle, Vec2{ 5.0f, 5.0f });
 
 // 2. Guaranteed noexcept move semantics on RAII GPU wrappers
 GPUMesh(GPUMesh&& other) noexcept = default;

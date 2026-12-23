@@ -13,8 +13,8 @@ App::App()
 {
     Assets::setHotReloadEnabled(true);
     Renderer* renderer = getRenderer();
-    ECSRegistry& ecs_reg = getECSRegistry();
-    MaterialRegistry& mat_reg = MaterialRegistry::get();
+    ECSWorld& ecs_reg = getECSWorld();
+    auto& mat_reg = MaterialRegistry::getInstance();
 
     Shader* rect_shader = Assets::loadShader(
         "rect_shader",
@@ -25,15 +25,15 @@ App::App()
     rect_pipeline.reset(renderer->createMainGraphicsPipeline(rect_shader));
     Material custom_rect_mat =
         Material(renderer->getTheWhitePixel(), rect_pipeline.get());
-    mat_reg.registerMaterial("custom:rect", custom_rect_mat);
+    mat_reg.add("custom:rect", custom_rect_mat);
 
     rect = createRect(
         ecs_reg,
         {
             .render2d{
                 .size = Vec2(400.0f, 400.0f),
-                .material_id = mat_reg.getMaterialID("custom:rect"),
-                .render_pass = lili::RenderLayer::UI,
+                .material_id = mat_reg.getID("custom:rect"),
+                .render_pass = lili::RenderPass::UI,
             },
         }
     );
@@ -48,7 +48,7 @@ App::App()
     text_pipeline.reset(renderer->createMainGraphicsPipeline(text_shader));
     Material custom_text_mat =
         Material(renderer->getTheWhitePixel(), text_pipeline.get());
-    mat_reg.registerMaterial("custom:text", custom_text_mat);
+    mat_reg.add("custom:text", custom_text_mat);
 
     text = createText(
         ecs_reg,
@@ -59,8 +59,8 @@ App::App()
                 .scale = Vec2(3.0f, 3.0f),
             },
             .render2d = {
-                .material_id = mat_reg.getMaterialID("custom:text"),
-                .render_pass = lili::RenderLayer::UI,
+                .material_id = mat_reg.getID("custom:text"),
+                .render_pass = lili::RenderPass::UI,
             },
         }
     );
@@ -78,7 +78,7 @@ App::App()
         "SPACE: toggle custom shaders",
         {
             .transform{ .scale = Vec2(3.0f, 3.0f) },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(
@@ -96,9 +96,9 @@ App::App()
 void
 App::toggleCustomShaders()
 {
-    ECSRegistry& ecs_reg = getECSRegistry();
+    ECSWorld& ecs_reg = getECSWorld();
     StringArena& string_arena = ecs_reg.getStringArena();
-    MaterialRegistry& mat_reg = MaterialRegistry::get();
+    auto& mat_reg = MaterialRegistry::getInstance();
 
     use_custom_shaders = !use_custom_shaders;
 
@@ -109,11 +109,11 @@ App::toggleCustomShaders()
         use_custom_shaders ? "Yay, shaders :D" : "Oh, no shaders :(";
 
     if (use_custom_shaders) {
-        rect_render2d.material_id = mat_reg.getMaterialID("custom:rect");
-        text_render2d.material_id = mat_reg.getMaterialID("custom:text");
+        rect_render2d.material_id = mat_reg.getID("custom:rect");
+        text_render2d.material_id = mat_reg.getID("custom:text");
     } else {
-        rect_render2d.material_id = mat_reg.getMaterialID("core:none");
-        text_render2d.material_id = mat_reg.getMaterialID("core:none");
+        rect_render2d.material_id = mat_reg.getID("core:none");
+        text_render2d.material_id = mat_reg.getID("core:none");
     }
 
     auto& text_comp = ecs_reg.getComponent<cText>(text);
@@ -142,7 +142,7 @@ App::onUpdate(float dt)
 {
     Game::onUpdate(dt);
 
-    Material& rect_mat = MaterialRegistry::get().getMaterial("custom:rect");
+    Material& rect_mat = MaterialRegistry::getInstance().get("custom:rect");
     rect_mat.setVertexUniforms(
         RectUB{
             .time = getClock().getTime(),
@@ -152,7 +152,7 @@ App::onUpdate(float dt)
         }
     );
 
-    Material& text_mat = MaterialRegistry::get().getMaterial("custom:text");
+    Material& text_mat = MaterialRegistry::getInstance().get("custom:text");
     text_mat.setVertexUniforms(
         TextUB{
             .speed = 2.0f,

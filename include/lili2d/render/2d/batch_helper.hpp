@@ -19,7 +19,7 @@ namespace lili::BatchHelper {
 void
 appendSprite(
     MeshData& mesh_data,
-    const SliceUV& slice,
+    const Slice& slice,
     Vec2 pos,
     Vec2 scale,
     float rotation,

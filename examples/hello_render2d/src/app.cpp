@@ -11,7 +11,7 @@
 using namespace lili;
 
 void
-App::addBaguette(ECSRegistry& registry, Renderer* renderer, Vec2 pos)
+App::addBaguette(ECSWorld& registry, Renderer* renderer, Vec2 pos)
 {
     Entity e = createSprite(
         registry,
@@ -29,7 +29,7 @@ App::addBaguette(ECSRegistry& registry, Renderer* renderer, Vec2 pos)
 
 void
 App::addRect(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Vec2 pos,
     Vec2 size,
     Vec4 color,
@@ -58,7 +58,7 @@ App::addRect(
 
 void
 App::addCircle(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Vec2 pos,
     float radius,
     Vec4 color,
@@ -87,7 +87,7 @@ App::addCircle(
 
 void
 App::addLine(
-    ECSRegistry& registry,
+    ECSWorld& registry,
     Vec2 start_pos,
     Vec2 end_pos,
     float thickness,
@@ -113,7 +113,7 @@ App::addLine(
 }
 
 void
-App::popLast(ECSRegistry& registry)
+App::popLast(ECSWorld& registry)
 {
     if (!spawned.empty()) {
         Entity last = spawned.back();
@@ -125,13 +125,13 @@ App::popLast(ECSRegistry& registry)
 void
 App::onInit()
 {
-    ECSRegistry& ecs_reg = getECSRegistry();
+    ECSWorld& ecs_reg = getECSWorld();
     instructions_text = createText(
         ecs_reg,
         "Key 1 to 4: Create renderable entity | Backspace: Remove last entity",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
-            .render2d{ .render_pass = lili::RenderLayer::UI },
+            .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
     ecs_reg.addComponents(
@@ -149,7 +149,7 @@ App::onEvent(const Event& event)
 {
     Game::onEvent(event);
 
-    ECSRegistry& registry = getECSRegistry();
+    ECSWorld& registry = getECSWorld();
     Renderer* renderer = getRenderer();
     Vec2 window_size = getWindow()->getSize();
 
