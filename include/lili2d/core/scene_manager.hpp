@@ -2,6 +2,7 @@
 
 #include "lili2d/core/event.hpp"
 #include "lili2d/ecs/ecs_world.hpp"
+#include "lili2d/physics/collision_system.hpp"
 #include <memory>
 #include <vector>
 
@@ -19,6 +20,7 @@ public:
       : name(name)
     {
         ecs_world = std::make_unique<ECSWorld>();
+        collision_sys = std::make_unique<CollisionSystem>();
     }
     /// @brief Virtual destructor.
     virtual ~Scene() = default;
@@ -57,25 +59,25 @@ public:
     /// @brief Handles an incoming event.
     /// @param event The event.
     virtual void
-    handleEvents([[maybe_unused]] const Event& event)
+    onEvent([[maybe_unused]] const Event& event)
     {
     }
     /// @brief Updates the scene logic.
     /// @param dt Delta time in seconds used for frame time.
     virtual void
-    update([[maybe_unused]] float dt)
+    onUpdate([[maybe_unused]] float dt)
     {
     }
     /// @brief Updates the scene physics logic.
     /// @param dt Delta time in seconds used for physics tick.
     virtual void
-    fixedUpdate([[maybe_unused]] float dt)
+    onFixedUpdate([[maybe_unused]] float dt)
     {
     }
     /// @brief Renders the scene.
     /// @param alpha Interpolation factor (between 0.0 and 1.0).
     virtual void
-    render([[maybe_unused]] float alpha)
+    onRender([[maybe_unused]] float alpha)
     {
     }
 
@@ -94,12 +96,19 @@ public:
     {
         return name;
     }
-    /// @brief Gets the ecs registry of the scene.
-    /// @return The ecs registry,
+    /// @brief Gets the ecs world of the scene.
+    /// @return The ecs world,
     [[nodiscard]] inline ECSWorld*
     getECSWorld() const noexcept
     {
         return ecs_world.get();
+    }
+    /// @brief Gets the collision system of the scene.
+    /// @return The collision system.
+    [[nodiscard]] inline CollisionSystem*
+    getCollisionSys() const noexcept
+    {
+        return collision_sys.get();
     }
     /// @brief Gets the parent scene manager.
     /// @return The manager.
@@ -112,8 +121,10 @@ public:
 protected:
     /// @brief Name identifier of the scene.
     std::string name;
-    /// @brief The registry for scene's ECS
+    /// @brief The world for scene's ECS
     std::unique_ptr<ECSWorld> ecs_world;
+    /// @brief The collision system for the scene.
+    std::unique_ptr<CollisionSystem> collision_sys;
 
     /// @brief Pointer to managing SceneManager.
     SceneManager* manager = nullptr;

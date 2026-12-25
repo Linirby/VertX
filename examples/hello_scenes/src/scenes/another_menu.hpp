@@ -8,7 +8,7 @@ public:
     explicit AnotherScene();
 
     void
-    handleEvents(const lili::Event& event) override;
+    onEvent(const lili::Event& event) override;
 
 private:
     lili::Entity text;

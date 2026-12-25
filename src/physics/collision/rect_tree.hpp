@@ -74,6 +74,12 @@ public:
         nodes[leaf_idx].object_idx = object_idx;
     }
 
+    void
+    setFatMargin(float margin) noexcept
+    {
+        fat_margin = margin;
+    }
+
     [[nodiscard]] bool
     isLeaf(uint32_t idx) const noexcept
     {

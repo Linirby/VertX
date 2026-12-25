@@ -35,28 +35,28 @@ void
 SceneManager::handleEvents(const Event& event)
 {
     if (!scenes.empty())
-        scenes.back()->handleEvents(event);
+        scenes.back()->onEvent(event);
 }
 
 void
 SceneManager::update(float dt)
 {
     if (!scenes.empty())
-        scenes.back()->update(dt);
+        scenes.back()->onUpdate(dt);
 }
 
 void
 SceneManager::fixedUpdate(float dt)
 {
     if (!scenes.empty())
-        scenes.back()->fixedUpdate(dt);
+        scenes.back()->onFixedUpdate(dt);
 }
 
 void
 SceneManager::render(float alpha)
 {
     if (!scenes.empty())
-        scenes.back()->render(alpha);
+        scenes.back()->onRender(alpha);
 }
 
 } // namespace lili

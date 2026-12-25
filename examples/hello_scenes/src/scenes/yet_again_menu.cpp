@@ -10,17 +10,17 @@ using namespace lili;
 YetAgainScene::YetAgainScene()
   : Scene("YetAgainMenu")
 {
-    ECSWorld& ecs_reg = *getECSWorld();
+    ECSWorld& ecs_world = *getECSWorld();
 
     text = createText(
-        ecs_reg,
+        ecs_world,
         "YetAgainMenu Scene",
         {
             .transform{ .scale = { 3.0f, 3.0f } },
             .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         text,
         cUILayout{
             .anchor = lili::Anchor::CENTER,
@@ -29,14 +29,14 @@ YetAgainScene::YetAgainScene()
     );
 
     info_text = createText(
-        ecs_reg,
+        ecs_world,
         "J and L to change",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
             .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         info_text,
         cUILayout{
             .anchor = lili::Anchor::CENTER,
@@ -46,7 +46,7 @@ YetAgainScene::YetAgainScene()
 }
 
 void
-YetAgainScene::handleEvents(const Event& event)
+YetAgainScene::onEvent(const Event& event)
 {
     if (event.type() == EventType::KEYBOARD) {
         KeyboardEvent kb = event.keyboard();

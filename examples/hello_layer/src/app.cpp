@@ -142,9 +142,9 @@ App::onUpdate([[maybe_unused]] float dt)
 {
     Game::onUpdate(dt);
 
-    ECSWorld& ecs_reg = getECSWorld();
-    cText& text_comp = ecs_reg.getComponent<cText>(text_current_layer);
-    ecs_reg.getStringArena().formatAt(
+    ECSWorld& ecs_world = getECSWorld();
+    cText& text_comp = ecs_world.getComponent<cText>(text_current_layer);
+    ecs_world.getStringArena().formatAt(
         text_comp, "Current layer: {}", red_square_layer
     );
 }

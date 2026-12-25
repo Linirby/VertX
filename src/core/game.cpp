@@ -21,6 +21,38 @@
 
 namespace lili {
 
+void
+Game::updateSystems(ECSWorld& ecs_world, float dt)
+{
+    UILayoutSystem::update(
+        ecs_world,
+        window->getSize(),
+        thread_pool.get(),
+        renderer->getDefaultFont()
+    );
+    AnimationSystem::update(ecs_world, dt, thread_pool.get());
+}
+
+void
+Game::fixedUpdateSystems(ECSWorld& ecs_world, float dt)
+{
+    DynamicBodySystem::fixedUpdate(ecs_world, dt, thread_pool.get());
+    collision_sys->fixedUpdate(ecs_world, dt, collision_rules.get());
+    MovementSystem::fixedUpdate(ecs_world, dt, thread_pool.get());
+}
+
+void
+Game::renderSystems(ECSWorld& ecs_world, float alpha)
+{
+    Render2DSystem::render(
+        ecs_world,
+        *dynamic_batch,
+        renderer->getTheWhitePixel(),
+        renderer->getDefaultFont(),
+        alpha
+    );
+}
+
 Game::Game(
     const std::string& title,
     int width,
@@ -140,18 +172,6 @@ Game::onEvent(const Event& event)
 }
 
 void
-Game::updateSystems(ECSWorld& ecs_world, float dt)
-{
-    UILayoutSystem::update(
-        ecs_world,
-        window->getSize(),
-        thread_pool.get(),
-        renderer->getDefaultFont()
-    );
-    AnimationSystem::update(ecs_world, dt, thread_pool.get());
-}
-
-void
 Game::onUpdate(float dt)
 {
     if (!scene_manager->empty())
@@ -160,8 +180,8 @@ Game::onUpdate(float dt)
     ActionMap::get().update();
 
     if (auto* scene = scene_manager->current())
-        if (auto* scene_ecs_reg = scene->getECSWorld())
-            updateSystems(*scene_ecs_reg, dt);
+        if (auto* scene_ecs_world = scene->getECSWorld())
+            updateSystems(*scene_ecs_world, dt);
 
     updateSystems(*ecs_world, dt);
 }
@@ -172,21 +192,11 @@ Game::onFixedUpdate(float dt)
     if (!scene_manager->empty())
         scene_manager->fixedUpdate(dt);
 
-    DynamicBodySystem::fixedUpdate(*ecs_world, dt, thread_pool.get());
-    collision_sys->fixedUpdate(*ecs_world, dt, collision_rules.get());
-    MovementSystem::fixedUpdate(*ecs_world, dt, thread_pool.get());
-}
+    if (auto* scene = scene_manager->current())
+        if (auto* scene_ecs_world = scene->getECSWorld())
+            fixedUpdateSystems(*scene_ecs_world, dt);
 
-void
-Game::renderSystems(ECSWorld& ecs_world, float alpha)
-{
-    Render2DSystem::render(
-        ecs_world,
-        *dynamic_batch,
-        renderer->getTheWhitePixel(),
-        renderer->getDefaultFont(),
-        alpha
-    );
+    fixedUpdateSystems(*ecs_world, dt);
 }
 
 void
@@ -195,9 +205,9 @@ Game::onRender(float alpha)
     if (!scene_manager->empty())
         scene_manager->render(alpha);
 
-    if (auto* scene = scene_manager->current())
-        if (auto* scene_registry = scene->getECSWorld())
-            renderSystems(*scene_registry, alpha);
+    if (Scene* scene = scene_manager->current())
+        if (ECSWorld* scene_ecs_world = scene->getECSWorld())
+            renderSystems(*scene_ecs_world, alpha);
 
     renderSystems(*ecs_world, alpha);
 }

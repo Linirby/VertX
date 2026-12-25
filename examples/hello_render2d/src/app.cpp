@@ -125,16 +125,16 @@ App::popLast(ECSWorld& registry)
 void
 App::onInit()
 {
-    ECSWorld& ecs_reg = getECSWorld();
+    ECSWorld& ecs_world = getECSWorld();
     instructions_text = createText(
-        ecs_reg,
+        ecs_world,
         "Key 1 to 4: Create renderable entity | Backspace: Remove last entity",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
             .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         instructions_text,
         cUILayout{
             .offset = { 0.0f, 10.0f },

@@ -160,10 +160,10 @@ App::onUpdate(float dt)
         camera_zoom -= 2.0f * dt;
     camera.setZoom(camera_zoom);
 
-    ECSWorld& ecs_reg = getECSWorld();
-    auto& text_comp = ecs_reg.getComponent<cText>(text_cam_pos);
+    ECSWorld& ecs_world = getECSWorld();
+    auto& text_comp = ecs_world.getComponent<cText>(text_cam_pos);
 
-    ecs_reg.getStringArena().formatAt(
+    ecs_world.getStringArena().formatAt(
         text_comp, "Camera Position: (X={:.1f}, Y={:.1f})", cam_pos.x, cam_pos.y
     );
 }

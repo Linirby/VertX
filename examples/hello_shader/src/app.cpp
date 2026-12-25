@@ -13,7 +13,7 @@ App::App()
 {
     Assets::setHotReloadEnabled(true);
     Renderer* renderer = getRenderer();
-    ECSWorld& ecs_reg = getECSWorld();
+    ECSWorld& ecs_world = getECSWorld();
     auto& mat_reg = MaterialRegistry::getInstance();
 
     Shader* rect_shader = Assets::loadShader(
@@ -28,7 +28,7 @@ App::App()
     mat_reg.add("custom:rect", custom_rect_mat);
 
     rect = createRect(
-        ecs_reg,
+        ecs_world,
         {
             .render2d{
                 .size = Vec2(400.0f, 400.0f),
@@ -37,7 +37,7 @@ App::App()
             },
         }
     );
-    ecs_reg.addComponents(rect, cUILayout{});
+    ecs_world.addComponents(rect, cUILayout{});
 
     Shader* text_shader = Assets::loadShader(
         "text_shader",
@@ -51,7 +51,7 @@ App::App()
     mat_reg.add("custom:text", custom_text_mat);
 
     text = createText(
-        ecs_reg,
+        ecs_world,
         "Yay, shaders :D",
         {
             .transform{
@@ -64,7 +64,7 @@ App::App()
             },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         text,
         cUILayout{
             .offset = Vec2(0.0f, 30.0f),
@@ -74,14 +74,14 @@ App::App()
     );
 
     text_info = createText(
-        ecs_reg,
+        ecs_world,
         "SPACE: toggle custom shaders",
         {
             .transform{ .scale = Vec2(3.0f, 3.0f) },
             .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         text_info,
         cUILayout{
             .offset = Vec2(0.0f, -30.0f),
@@ -96,14 +96,14 @@ App::App()
 void
 App::toggleCustomShaders()
 {
-    ECSWorld& ecs_reg = getECSWorld();
-    StringArena& string_arena = ecs_reg.getStringArena();
+    ECSWorld& ecs_world = getECSWorld();
+    StringArena& string_arena = ecs_world.getStringArena();
     auto& mat_reg = MaterialRegistry::getInstance();
 
     use_custom_shaders = !use_custom_shaders;
 
-    auto& rect_render2d = ecs_reg.getComponent<cRender2D>(rect);
-    auto& text_render2d = ecs_reg.getComponent<cRender2D>(text);
+    auto& rect_render2d = ecs_world.getComponent<cRender2D>(rect);
+    auto& text_render2d = ecs_world.getComponent<cRender2D>(text);
 
     std::string_view new_text =
         use_custom_shaders ? "Yay, shaders :D" : "Oh, no shaders :(";
@@ -116,7 +116,7 @@ App::toggleCustomShaders()
         text_render2d.material_id = mat_reg.getID("core:none");
     }
 
-    auto& text_comp = ecs_reg.getComponent<cText>(text);
+    auto& text_comp = ecs_world.getComponent<cText>(text);
     string_arena.free(text_comp);
     string_arena.append(new_text, text_comp);
 }

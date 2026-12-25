@@ -20,7 +20,7 @@ App::onInit()
     Assets::setHotReloadEnabled(true);
 
     Renderer* renderer = getRenderer();
-    ECSWorld& ecs_reg = getECSWorld();
+    ECSWorld& ecs_world = getECSWorld();
     auto& anim_reg = AnimationRegistry::getInstance();
 
     AtlasMap* head_atlas =
@@ -28,7 +28,7 @@ App::onInit()
     anim_reg.add("head", Animation(head_atlas->getSliceUVs(0, 8)));
 
     head_sprite = createAnimatedSprite(
-        ecs_reg,
+        ecs_world,
         "head",
         {
             .transform{ .scale = Vec2(15.0f, 15.0f) },
@@ -36,7 +36,7 @@ App::onInit()
             .animation{ .frame_time = 0.15f },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         head_sprite,
         cUILayout{
             .anchor = lili::Anchor::BOTTOM,

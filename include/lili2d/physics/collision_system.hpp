@@ -34,6 +34,8 @@ public:
     operator=(CollisionSystem&&) noexcept;
 
     void
+    setFatMargin(float margin) noexcept;
+    void
     fixedUpdate(
         ECSWorld& registry,
         float dt,

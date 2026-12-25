@@ -35,13 +35,13 @@ enum Groups : uint8_t
 };
 
 void
-createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
+createEntities(lili::ECSWorld& ecs_world, lili::Vec2 win_size)
 {
     lili::Entity tmp = 0;
 
     // Red movable circle
     tmp = lili::createCircle(
-        ecs_reg,
+        ecs_world,
         {
             .transform = { .pos = lili::Vec2(-100.0f, 0.0f), },
             .render2d = {
@@ -51,7 +51,7 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
             .circle = { .radius = 25.0f, },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         tmp,
         lili::cVelocity{},
         lili::cDynamicBody{ .damping = { 3.0f, 3.0f } },
@@ -64,7 +64,7 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
 
     // Blue box
     tmp = lili::createRect(
-        ecs_reg,
+        ecs_world,
         {
             .transform = { .pos = lili::Vec2(100.0f, 100.0f), },
             .render2d = {
@@ -74,7 +74,7 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
             },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         tmp,
         lili::cVelocity{},
         lili::cDynamicBody{ .damping = { 3.0f, 3.0f }, .mass = 3.0f },
@@ -87,7 +87,7 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
 
     // Green box
     tmp = lili::createRect(
-        ecs_reg,
+        ecs_world,
         {
             .transform = { .pos = lili::Vec2(100.0f, -100.0f), },
             .render2d = {
@@ -97,7 +97,7 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
             },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         tmp,
         lili::cVelocity{},
         lili::cDynamicBody{ .damping = { 3.0f, 3.0f }, .mass = 3.0f },
@@ -109,37 +109,37 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
 
     // 4 Walls
     tmp = lili::createRect(
-        ecs_reg,
+        ecs_world,
         {
             .transform = { .pos = lili::Vec2(0.0f, win_size.y * 0.5f), },
             .render2d = { .size = lili::Vec2(win_size.x, 50.0f), },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         tmp, lili::cRectCollider{ .size = lili::Vec2(win_size.x, 50.0f) }
     );
     tmp = lili::createRect(
-        ecs_reg,
+        ecs_world,
         {
             .transform = { .pos = lili::Vec2(0.0f, win_size.y * -0.5f) },
             .render2d = { .size = lili::Vec2(win_size.x, 50.0f) },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         tmp, lili::cRectCollider{ .size = lili::Vec2(win_size.x, 50.0f) }
     );
     tmp = lili::createRect(
-        ecs_reg,
+        ecs_world,
         {
             .transform = { .pos = lili::Vec2(win_size.x * -0.5f, 0.0f), },
             .render2d = { .size = lili::Vec2(50.0f, win_size.y), },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         tmp, lili::cRectCollider{ .size = lili::Vec2(50.0f, win_size.y) }
     );
     tmp = lili::createRect(
-        ecs_reg,
+        ecs_world,
         {
             .transform = { .pos = lili::Vec2(win_size.x * 0.5f, 0.0f), },
             .render2d = {
@@ -147,13 +147,13 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
             },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         tmp, lili::cRectCollider{ .size = lili::Vec2(50.0f, win_size.y) }
     );
 
     // Instruction text
     tmp = lili::createText(
-        ecs_reg,
+        ecs_world,
         "LMB/RMB + DRAG: move blue\n"
         "WASD / ARROWS:  move white\n"
         "R:              reset\n\n"
@@ -175,28 +175,28 @@ createEntities(lili::ECSWorld& ecs_reg, lili::Vec2 win_size)
 
 void
 applyImpulsions(
-    lili::ECSWorld& ecs_reg,
+    lili::ECSWorld& ecs_world,
     lili::Vec2& direction,
     const std::vector<lili::Entity>& entities
 )
 {
     for (auto& entity : entities)
-        if (ecs_reg.hasComponent<lili::cDynamicBody>(entity)) {
-            auto& body = ecs_reg.getComponent<lili::cDynamicBody>(entity);
+        if (ecs_world.hasComponent<lili::cDynamicBody>(entity)) {
+            auto& body = ecs_world.getComponent<lili::cDynamicBody>(entity);
             body.impulse = -direction.normalized() * direction.length() * 10.0f;
         }
 }
 
 void
 applyForces(
-    lili::ECSWorld& ecs_reg,
+    lili::ECSWorld& ecs_world,
     lili::Vec2& dir,
     const std::vector<lili::Entity>& entities
 )
 {
     for (auto& entity : entities)
-        if (ecs_reg.hasComponent<lili::cDynamicBody>(entity)) {
-            auto& body = ecs_reg.getComponent<lili::cDynamicBody>(entity);
+        if (ecs_world.hasComponent<lili::cDynamicBody>(entity)) {
+            auto& body = ecs_world.getComponent<lili::cDynamicBody>(entity);
             body.force = dir.normalized() * 1500.0f;
         }
 }
@@ -217,17 +217,17 @@ Game::onInit()
     actions.add("move_up", { lili::Key::UP, lili::Key::W });
     actions.add("move_down", { lili::Key::DOWN, lili::Key::S });
 
-    lili::ECSWorld& ecs_reg = getECSWorld();
-    createEntities(ecs_reg, getWindow()->getSize());
+    lili::ECSWorld& ecs_world = getECSWorld();
+    createEntities(ecs_world, getWindow()->getSize());
 
     auto* rules = getCollisionRules();
     rules->setPair(PLAYER, GREEN_BOX, false); // remove collision
     rules->onCollision(
         GREEN_BOX,
         DEFAULT,
-        [&ecs_reg]([[maybe_unused]] const lili::CollisionContext& context) {
-            if (ecs_reg.isValid(context.entity_b))
-                ecs_reg.destroyEntity(context.entity_b);
+        [&ecs_world]([[maybe_unused]] const lili::CollisionContext& context) {
+            if (ecs_world.isValid(context.entity_b))
+                ecs_world.destroyEntity(context.entity_b);
         }
     );
 
@@ -255,10 +255,10 @@ Game::onUpdate(float dt)
 {
     lili::Game::onUpdate(dt);
 
-    lili::ECSWorld& ecs_reg = getECSWorld();
+    lili::ECSWorld& ecs_world = getECSWorld();
 
-    auto& control_entities = ecs_reg.getPool<cControllable>().getEntities();
-    auto& drag_entities = ecs_reg.getPool<cDraggable>().getEntities();
+    auto& control_entities = ecs_world.getPool<cControllable>().getEntities();
+    auto& drag_entities = ecs_world.getPool<cDraggable>().getEntities();
 
     auto& actions = lili::ActionMap::get();
     mouse.update();
@@ -269,7 +269,7 @@ Game::onUpdate(float dt)
     else if (actions.isJustReleased("impulse_drag")) {
         lili::Vec2 end_impulse_pos = mouse.getPos();
         dir = end_impulse_pos - start_impulse_pos;
-        applyImpulsions(ecs_reg, dir, drag_entities);
+        applyImpulsions(ecs_world, dir, drag_entities);
     } else {
         if (actions.isHeld("move_left"))
             dir.x += -1.0f;
@@ -280,14 +280,14 @@ Game::onUpdate(float dt)
         if (actions.isHeld("move_down"))
             dir.y += 1.0f;
     }
-    applyForces(ecs_reg, dir, control_entities);
+    applyForces(ecs_world, dir, control_entities);
 }
 
 void
 Game::resetMovers()
 {
-    lili::ECSWorld& ecs_reg = getECSWorld();
-    for (auto& entity : ecs_reg.getEntities())
-        ecs_reg.destroyEntity(entity);
-    createEntities(ecs_reg, getWindow()->getSize());
+    lili::ECSWorld& ecs_world = getECSWorld();
+    for (auto& entity : ecs_world.getEntities())
+        ecs_world.destroyEntity(entity);
+    createEntities(ecs_world, getWindow()->getSize());
 }

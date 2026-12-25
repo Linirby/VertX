@@ -293,6 +293,13 @@ CollisionSystem&
 CollisionSystem::operator=(CollisionSystem&&) noexcept = default;
 
 void
+CollisionSystem::setFatMargin(float margin) noexcept
+{
+    static_rect_tree->setFatMargin(margin);
+    dynamic_rect_tree->setFatMargin(margin);
+}
+
+void
 CollisionSystem::fixedUpdate(
     ECSWorld& registry,
     float dt,

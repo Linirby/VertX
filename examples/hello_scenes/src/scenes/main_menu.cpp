@@ -10,17 +10,17 @@ using namespace lili;
 MainScene::MainScene()
   : Scene("MainMenu")
 {
-    ECSWorld& ecs_reg = *getECSWorld();
+    ECSWorld& ecs_world = *getECSWorld();
 
     text = createText(
-        ecs_reg,
+        ecs_world,
         "MainMenu Scene",
         {
             .transform{ .scale = { 3.0f, 3.0f } },
             .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         text,
         cUILayout{
             .anchor = lili::Anchor::CENTER,
@@ -29,14 +29,14 @@ MainScene::MainScene()
     );
 
     info_text = createText(
-        ecs_reg,
+        ecs_world,
         "J and L to change",
         {
             .transform{ .scale = { 2.0f, 2.0f } },
             .render2d{ .render_pass = lili::RenderPass::UI },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         info_text,
         cUILayout{
             .anchor = lili::Anchor::CENTER,
@@ -46,7 +46,7 @@ MainScene::MainScene()
 }
 
 void
-MainScene::handleEvents(const Event& event)
+MainScene::onEvent(const Event& event)
 {
     if (event.type() == EventType::KEYBOARD) {
         KeyboardEvent kb = event.keyboard();

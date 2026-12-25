@@ -234,6 +234,8 @@ private:
     void
     updateSystems(ECSWorld& ecs_world, float dt);
     void
+    fixedUpdateSystems(ECSWorld& ecs_world, float dt);
+    void
     renderSystems(ECSWorld& ecs_world, float alpha);
 };
 

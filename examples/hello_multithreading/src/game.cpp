@@ -53,9 +53,9 @@ App::onInit()
     action_map.add("Zoom", { Key::I });
     action_map.add("Dezoom", { Key::K });
 
-    ECSWorld& ecs_reg = getECSWorld();
+    ECSWorld& ecs_world = getECSWorld();
     intruction_text = createText(
-        ecs_reg,
+        ecs_world,
         "CAMERA Controls\n"
         "  WASD / ARROWS:            Move\n"
         "  I/K:               Zoom/Dezoom\n\n"
@@ -68,7 +68,7 @@ App::onInit()
             .render2d = { .render_pass = lili::RenderPass::UI },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         intruction_text,
         cUILayout{
             .offset = Vec2(-10.0f, -10.0f),
@@ -78,7 +78,7 @@ App::onInit()
     );
 
     info_text = createText(
-        ecs_reg,
+        ecs_world,
         "",
         {
             .transform = { .scale = lili::Vec2(3.0f, 3.0f) },
@@ -86,7 +86,7 @@ App::onInit()
             .text = { .capacity = 64 },
         }
     );
-    ecs_reg.addComponents(
+    ecs_world.addComponents(
         info_text,
         cUILayout{
             .offset = Vec2(10.0f, -10.0f),
@@ -143,9 +143,9 @@ App::onUpdate(float dt)
         cam_zoom -= dt;
     cam.setZoom(cam_zoom);
 
-    auto& ecs_reg = getECSWorld();
-    auto& string_arena = ecs_reg.getStringArena();
-    auto& text = ecs_reg.getComponent<cText>(info_text);
+    auto& ecs_world = getECSWorld();
+    auto& string_arena = ecs_world.getStringArena();
+    auto& text = ecs_world.getComponent<cText>(info_text);
     string_arena.formatAt(
         text,
         "ENTITIES: {}\n"
