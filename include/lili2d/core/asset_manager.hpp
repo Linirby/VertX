@@ -1,7 +1,5 @@
 #pragma once
 
-#include <SDL3/SDL_gpu.h>
-
 #include <memory>
 #include <string>
 #include <string_view>
@@ -9,13 +7,16 @@
 #include <unordered_map>
 
 #include "lili2d/core/resource_manager.hpp"
-#include "lili2d/render/2d/bitmap_font.hpp"
-#include "lili2d/render/common/atlas_map.hpp"
-#include "lili2d/render/gpu/shader.hpp"
-#include "lili2d/render/gpu/texture.hpp"
-#include "lili2d/render/renderer.hpp"
+
+struct SDL_GPUDevice;
 
 namespace lili {
+
+class AtlasMap;
+class BitmapFont;
+class Renderer;
+class Shader;
+class Texture;
 
 /// @brief Centralized facade for engine asset management.
 class AssetManager
@@ -82,7 +83,8 @@ public:
         auto it = custom_managers.find(type_idx);
         if (it != custom_managers.end())
             return *static_cast<ResourceManager<T>*>(it->second.get());
-        auto manager = std::make_unique<ResourceManager<T>>();
+        std::unique_ptr<ResourceManager<T>> manager =
+            std::make_unique<ResourceManager<T>>();
         ResourceManager<T>* ptr = manager.get();
         custom_managers[type_idx] = std::move(manager);
         return *ptr;

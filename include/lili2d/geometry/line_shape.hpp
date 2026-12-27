@@ -6,15 +6,15 @@
 
 namespace lili {
 
-struct RectShape;
-struct CircleShape;
-
 /// @brief Defines the geometry of a 2D line segment.
 struct LineShape
 {
     Vec2 start{}; ///< The start position.
     Vec2 end{};   ///< The end position.
 };
+
+struct RectShape;
+struct CircleShape;
 
 static_assert(
     std::is_trivially_copyable_v<LineShape>,

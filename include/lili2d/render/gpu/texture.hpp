@@ -1,11 +1,13 @@
 #pragma once
 
-#include <SDL3/SDL_gpu.h>
-
 #include <memory>
 #include <string>
 
 #include "lili2d/core/sdl_deleters.hpp"
+
+struct SDL_GPUDevice;
+struct SDL_GPUSampler;
+struct SDL_GPUTexture;
 
 namespace lili {
 

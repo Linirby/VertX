@@ -6,15 +6,15 @@
 
 namespace lili {
 
-struct RectShape;
-struct LineShape;
-
 /// @brief Defines the geometry of a 2D circle.
 struct CircleShape
 {
     Vec2 center{};       ///< The center position.
     float radius = 0.0f; ///< The radius.
 };
+
+struct RectShape;
+struct LineShape;
 
 static_assert(
     std::is_trivially_copyable_v<CircleShape>,

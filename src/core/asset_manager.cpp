@@ -1,4 +1,8 @@
 #include "lili2d/core/asset_manager.hpp"
+#include "lili2d/render/2d/bitmap_font.hpp"
+#include "lili2d/render/common/atlas_map.hpp"
+#include "lili2d/render/gpu/shader.hpp"
+#include "lili2d/render/gpu/texture.hpp"
 
 namespace lili {
 

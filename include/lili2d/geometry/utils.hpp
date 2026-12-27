@@ -2,6 +2,12 @@
 
 namespace lili {
 
+[[nodiscard]] constexpr inline float
+abs(float value) noexcept
+{
+    return (value < 0) ? -value : value;
+}
+
 /// @brief Converts degrees to radians.
 /// @param degrees The angle in degrees.
 /// @return The angle in radians.

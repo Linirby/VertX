@@ -6,15 +6,15 @@
 
 namespace lili {
 
-struct CircleShape;
-struct LineShape;
-
 /// @brief Defines the geometry of a 2D axis-aligned rectangle.
 struct RectShape
 {
     Vec2 min{}; ///< The minimum coordinates (top-left).
     Vec2 max{}; ///< The maximum coordinates (bottom-right).
 };
+
+struct CircleShape;
+struct LineShape;
 
 static_assert(
     std::is_trivially_copyable_v<RectShape>,
