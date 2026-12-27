@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <format>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -116,7 +115,7 @@ public:
         auto it = ids.find(key);
         if (it == ids.end())
             throw std::runtime_error(
-                std::format("Asset key not found: {}", key)
+                "Asset key not found: {}" + std::string(key)
             );
         return it->second;
     }
