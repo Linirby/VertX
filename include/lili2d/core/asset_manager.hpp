@@ -216,7 +216,7 @@ public:
     /// (built-in and custom).
     /// @param enabled True to enable.
     static void
-    setHotReloadEnabled(bool enabled);
+    setHotReload(bool enabled);
 
 private:
     AssetManager() = default;
@@ -227,7 +227,7 @@ private:
     ResourceManager<BitmapFont> font_manager;
     ResourceManager<AtlasMap> atlas_manager;
 
-    std::unordered_map<std::type_index, std::unique_ptr<IResourceManager>>
+    std::unordered_map<std::type_index, std::unique_ptr<ResourceManagerBase>>
         custom_managers;
 };
 

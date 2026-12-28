@@ -187,7 +187,7 @@ TEST_CASE(
     }
 
     ResourceManager<DummyResource> manager;
-    manager.setHotReloadEnabled(true);
+    manager.setHotReload(true);
 
     int reloader_calls = 0;
     auto loader = [](const std::string& path) {

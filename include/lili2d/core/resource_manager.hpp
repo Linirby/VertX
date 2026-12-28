@@ -1,13 +1,9 @@
 #pragma once
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
-#include <filesystem>
 #include <functional>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -25,7 +21,7 @@ public:
     using ErasedReloader = std::function<bool(void*, const std::string&)>;
     using MoveAssignFn = void (*)(void* dst, void* src);
 
-    ResourceManagerBase();
+    explicit ResourceManagerBase(MoveAssignFn moveAssign = nullptr);
     virtual ~ResourceManagerBase();
 
     ResourceManagerBase(const ResourceManagerBase&) = delete;
@@ -35,21 +31,45 @@ public:
     ResourceManagerBase&
     operator=(ResourceManagerBase&&) noexcept;
 
+    /// @brief Checks if a resource with the key exists.
+    /// @param key Resource identifier.
+    /// @return True if resource exists in cache.
     [[nodiscard]] bool
     has(std::string_view key) const noexcept;
+
+    /// @brief Unloads a single resource by key.
+    /// @param key Resource identifier.
+    /// @return True if resource was found and unloaded.
     [[nodiscard]] bool
     unload(std::string_view key);
+
+    /// @brief Unloads all resources matching a specific scope.
+    /// @param scope Scope tag to clear.
+    /// @return Number of resources unloaded.
     [[nodiscard]] size_t
     unloadScope(std::string_view scope);
+
+    /// @brief Clears all cached resources.
     void
     clear() noexcept;
+
+    /// @brief Gets total number of managed resources.
+    /// @return Resource count.
     [[nodiscard]] size_t
     count() const noexcept;
 
+    /// @brief Polls file modification times for watched assets and reloads
+    /// modified files.
     void
     checkHotReload();
+
+    /// @brief Enables or disables hot reloading file polling.
+    /// @param enabled True to enable file watcher checks.
     void
-    setHotReloadEnabled(bool enabled) noexcept;
+    setHotReload(bool enabled) noexcept;
+
+    /// @brief Checks if hot reloading is enabled.
+    /// @return True if enabled.
     [[nodiscard]] bool
     isHotReloadEnabled() const noexcept;
 
@@ -96,12 +116,13 @@ private:
         ErasedLoader loader = nullptr;
         ErasedReloader reloader = nullptr;
         std::vector<WatchedFile> watched_files{};
-        ErasedPtr resource;
+        ErasedPtr resource = { nullptr, nullptr };
         int64_t last_write_time = 0;
     };
 
-    StringMap<ResourceRecord> resources;
-    bool hot_reload_enabled = false;
+    StringMap<ResourceRecord> m_resources;
+    MoveAssignFn m_moveAssign = nullptr;
+    bool m_hot_reload = false;
 };
 
 /// @brief Generic scoped resource manager with hot-reloading support.
@@ -110,10 +131,13 @@ template<typename T>
 class ResourceManager : public ResourceManagerBase
 {
 public:
-    /// @brief Function type for loading a resource from a file path.
     using LoaderFunc = std::function<std::unique_ptr<T>(const std::string&)>;
-    /// @brief Function type for reloading a resource in-place from a file path.
     using ReloaderFunc = std::function<bool(T&, const std::string&)>;
+
+    ResourceManager()
+      : ResourceManagerBase(getMoveAssign())
+    {
+    }
 
     /// @brief Loads or retrieves a cached resource by key.
     /// @param key Unique string identifier.
@@ -136,8 +160,7 @@ public:
             filepath,
             wrapLoader(std::move(loader)),
             scope,
-            wrapReloader(std::move(reloader)),
-            getMoveAssign()
+            wrapReloader(std::move(reloader))
         ));
     }
 
@@ -158,9 +181,13 @@ public:
         ReloaderFunc reloader = nullptr
     )
     {
-        return static_cast<T*>(
-            loadRaw(key, filepaths, loader, scope, reloader)
-        );
+        return static_cast<T*>(loadRaw(
+            key,
+            filepaths,
+            wrapLoader(std::move(loader)),
+            scope,
+            wrapReloader(std::move(reloader))
+        ));
     }
 
     /// @brief Loads or retrieves a cached resource using filepath as key.
@@ -194,7 +221,9 @@ public:
         const std::string& scope = "global"
     )
     {
-        return static_cast<T*>(emplaceRaw(key, resource, scope));
+        return static_cast<T*>(
+            emplaceRaw(key, erasePtr(std::move(resource)), scope)
+        );
     }
 
     /// @brief Retrieves a cached resource by key.
@@ -213,166 +242,7 @@ public:
     [[nodiscard]] T&
     getRef(std::string_view key) const
     {
-        return getRawRef(key);
-    }
-
-    /// @brief Checks if a resource with the key exists.
-    /// @param key Resource identifier.
-    /// @return True if resource exists in cache.
-    [[nodiscard]] bool
-    has(std::string_view key) const noexcept
-    {
-        return resources.find(key) != resources.end();
-    }
-
-    /// @brief Unloads a single resource by key.
-    /// @param key Resource identifier.
-    /// @return True if resource was found and unloaded.
-    bool
-    unload(std::string_view key)
-    {
-        auto it = resources.find(key);
-        if (it == resources.end())
-            return false;
-        resources.erase(it);
-        return true;
-    }
-
-    /// @brief Unloads all resources matching a specific scope.
-    /// @param scope Scope tag to clear.
-    /// @return Number of resources unloaded.
-    size_t
-    unloadScope(std::string_view scope) override
-    {
-        size_t unloaded = 0;
-        for (auto it = resources.begin(); it != resources.end();) {
-            if (it->second.scope != scope)
-                ++it;
-            else {
-                it = resources.erase(it);
-                ++unloaded;
-            }
-        }
-        return unloaded;
-    }
-
-    /// @brief Clears all cached resources.
-    void
-    clear() noexcept override
-    {
-        resources.clear();
-    }
-
-    /// @brief Gets total number of managed resources.
-    /// @return Resource count.
-    [[nodiscard]] size_t
-    count() const noexcept override
-    {
-        return resources.size();
-    }
-
-    /// @brief Polls file modification times for watched assets and reloads
-    /// modified files.
-    void
-    checkHotReload() override
-    {
-        if (!hot_reload_enabled)
-            return;
-
-        for (auto& [key, record] : resources) {
-            if (record.watched_files.empty() && record.filepath.empty())
-                continue;
-
-            bool needs_reload = false;
-            std::vector<std::filesystem::file_time_type> current_times;
-
-            if (!record.watched_files.empty()) {
-                current_times.reserve(record.watched_files.size());
-                for (const auto& watched : record.watched_files) {
-                    if (watched.path.empty()) {
-                        current_times.push_back({});
-                        continue;
-                    }
-                    std::error_code ec;
-                    auto current_write_time =
-                        std::filesystem::last_write_time(watched.path, ec);
-                    if (ec) {
-                        current_times.push_back(watched.last_write_time);
-                        continue;
-                    }
-                    current_times.push_back(current_write_time);
-                    if (current_write_time > watched.last_write_time)
-                        needs_reload = true;
-                }
-            } else if (!record.filepath.empty()) {
-                std::error_code ec;
-                auto current_write_time =
-                    std::filesystem::last_write_time(record.filepath, ec);
-                if (!ec) {
-                    current_times.push_back(current_write_time);
-                    if (current_write_time > record.last_write_time)
-                        needs_reload = true;
-                }
-            }
-
-            if (!needs_reload)
-                continue;
-
-            auto update_timestamps = [&]() {
-                if (!record.watched_files.empty()) {
-                    for (size_t i = 0; i < record.watched_files.size(); ++i) {
-                        record.watched_files[i].last_write_time =
-                            current_times[i];
-                    }
-                    record.last_write_time =
-                        record.watched_files[0].last_write_time;
-                } else if (!current_times.empty()) {
-                    record.last_write_time = current_times[0];
-                }
-            };
-
-            try {
-                std::string primary_path = !record.watched_files.empty()
-                                               ? record.watched_files[0].path
-                                               : record.filepath;
-                if (record.reloader && record.resource)
-                    record.reloader(*record.resource, primary_path);
-                else if (record.loader && record.resource) {
-                    std::unique_ptr<T> fresh = record.loader(primary_path);
-                    if (fresh) {
-                        if constexpr (std::is_move_assignable_v<T>)
-                            *record.resource = std::move(*fresh);
-                        else
-                            record.resource = std::move(fresh);
-                    }
-                }
-                update_timestamps();
-            } catch (const std::exception& e) {
-                update_timestamps();
-                std::fprintf(
-                    stderr,
-                    "Hot reload failed for key \'%s\': %s",
-                    key,
-                    e.what()
-                );
-            }
-        }
-    }
-
-    /// @brief Enables or disables hot reloading file polling.
-    /// @param enabled True to enable file watcher checks.
-    void
-    setHotReloadEnabled(bool enabled) noexcept override
-    {
-        hot_reload_enabled = enabled;
-    }
-
-    /// @brief Checks if hot reloading is enabled.
-    /// @return True if enabled.
-    [[nodiscard]] bool
-    isHotReloadEnabled() const noexcept override
-    {
-        return hot_reload_enabled;
+        return *static_cast<T*>(getRawRef(key));
     }
 
 private:
@@ -389,7 +259,7 @@ private:
     {
         if (!loader)
             return nullptr;
-        return [fn = std::move(loader)](const std::string* path) -> ErasedPtr {
+        return [fn = std::move(loader)](const std::string& path) -> ErasedPtr {
             return erasePtr(fn(path));
         };
     }
@@ -409,7 +279,7 @@ private:
     {
         if constexpr (std::is_move_assignable_v<T>)
             return [](void* dst, void* src) {
-                *static_cast<T*>(dst) = std::move(*static_cast<T*>(src))
+                *static_cast<T*>(dst) = std::move(*static_cast<T*>(src));
             };
         else
             return nullptr;

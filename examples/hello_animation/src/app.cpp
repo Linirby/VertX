@@ -4,6 +4,7 @@
 #include <lili2d/core/asset_manager.hpp>
 #include <lili2d/entities/animated_sprite.hpp>
 #include <lili2d/render/common/animation_registry.hpp>
+#include <lili2d/render/common/atlas_map.hpp>
 
 using namespace lili;
 
@@ -17,7 +18,7 @@ App::App()
 void
 App::onInit()
 {
-    Assets::setHotReloadEnabled(true);
+    Assets::setHotReload(true);
 
     Renderer* renderer = getRenderer();
     ECSWorld& ecs_world = getECSWorld();

@@ -3,6 +3,7 @@
 #include "lili2d/render/common/atlas_map.hpp"
 #include "lili2d/render/gpu/shader.hpp"
 #include "lili2d/render/gpu/texture.hpp"
+#include <cstdio>
 
 namespace lili {
 
@@ -79,8 +80,13 @@ AssetManager::loadShader(
                 target = std::move(*reloaded);
                 return true;
             } catch (const std::exception& e) {
-                std::cerr << "Shader hot-reload failed for " << vertPath
-                          << " / " << fragPath << ": " << e.what() << std::endl;
+                std::fprintf(
+                    stderr,
+                    "Shader hot-reload failed for %s / %s: %s\n",
+                    vertPath.c_str(),
+                    fragPath.c_str(),
+                    e.what()
+                );
                 return false;
             }
         }
@@ -189,16 +195,16 @@ AssetManager::checkHotReload()
 }
 
 void
-AssetManager::setHotReloadEnabled(bool enabled)
+AssetManager::setHotReload(bool enabled)
 {
-    get().textures().setHotReloadEnabled(enabled);
-    get().shaders().setHotReloadEnabled(enabled);
-    get().fonts().setHotReloadEnabled(enabled);
-    get().atlases().setHotReloadEnabled(enabled);
+    get().textures().setHotReload(enabled);
+    get().shaders().setHotReload(enabled);
+    get().fonts().setHotReload(enabled);
+    get().atlases().setHotReload(enabled);
 
     for (auto& [type_idx, mgr] : get().custom_managers)
         if (mgr)
-            mgr->setHotReloadEnabled(enabled);
+            mgr->setHotReload(enabled);
 }
 
 } // namespace lili

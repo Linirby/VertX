@@ -11,7 +11,7 @@ using namespace lili;
 App::App()
   : Game("hello_shader - Lili2D", 800, 800)
 {
-    Assets::setHotReloadEnabled(true);
+    Assets::setHotReload(true);
     Renderer* renderer = getRenderer();
     ECSWorld& ecs_world = getECSWorld();
     auto& mat_reg = MaterialRegistry::getInstance();
